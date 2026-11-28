@@ -1561,9 +1561,11 @@ $$('[data-om]').forEach(b=>b.onclick=()=>{const i=+b.dataset.om,it=OMEGAS.items[
 /* ---------- vault ---------- */
 const VTASK=[['Click the coin',500,()=>(S.stats&&S.stats.clicks)||0],['Open packs',10,()=>X().opens],['Win battles',3,()=>px_().wins],['Play minigames',5,()=>X().gp]];
 const vault=()=>{const P=px_();if(!P.v){const L='ABCDEFGHJKLMNPQRSTUVWXYZ';P.v={n:(P.vn||0),code:[0,1,2,3].map(()=>L[Math.floor(rnd()*L.length)]).join(''),base:VTASK.map(t=>t[2]())}}return P.v};
-RENDER.xvault=()=>{const v=vault(),m=1+v.n*.5,st=VTASK.map((t,i)=>{const goal=Math.ceil(t[1]*m),c=Math.min(goal,t[2]()-v.base[i]);return{n:t[0],goal,c,done:c>=goal}});save();
+RENDER.xvault=()=>{const v=vault(),m=1+v.n*.5,st=VTASK.map((t,i)=>{const goal=Math.ceil(t[1]*m),now=t[2]();if(!(v.base[i]<=now))v.base[i]=now;const c=Math.min(goal,now-v.base[i]);return{n:t[0],goal,c,done:c>=goal}});save();
 P_('xvault',`<div class="panel" style="text-align:center"><h3>THE VAULT · ROUND ${v.n+1}</h3><div>${doodle('lock',90)}</div><div class="xcode">${st.map((s,i)=>`<span>${s.done?v.code[i]:'?'}</span>`).join('')}</div>${st.map(s=>`<div class="xr"><span>${s.done?'[done]':'[ ]'} ${s.n}</span><b>${fmt(s.c)} / ${fmt(s.goal)}</b></div>`).join('')}<input id="xvi" maxlength="4" placeholder="CODE" style="text-transform:uppercase"><button class="btn gold" id="xvo">OPEN VAULT</button></div>`);
 $('#xvo').onclick=()=>{if($('#xvi').value.trim().toUpperCase()!==v.code){sfx('err');return pop_('Wrong code')}const pool=allPets().filter(p=>p.r>=3&&p.r<=4),p=pool[Math.floor(rnd()*pool.length)],c=Math.round(Math.max(100000,eff()*900));S.coins+=c;S.own[p.k]=(S.own[p.k]||0)+1;const P=px_();P.vn=v.n+1;P.v=null;confetti(150);sfx('ach');save2();cl();pop_('Vault opened! +'+fmt(c)+' coins and '+p.name);RENDER.xvault()}};
+/* live progress while the Vault tab is open */
+setInterval(()=>{if(!U||!$('#xvault').classList.contains('on')||!S.plus||!S.plus.v)return;const v=S.plus.v,m=1+v.n*.5,sig=VTASK.map((t,i)=>Math.min(Math.ceil(t[1]*m),t[2]()-v.base[i])).join();const el=$('#xvault');if(el.dataset.sig===sig)return;el.dataset.sig=sig;const old=$('#xvi'),val=old?old.value:'',foc=old&&document.activeElement===old;RENDER.xvault();$('#xvi').value=val;if(foc)$('#xvi').focus()},300);
 /* ---------- lottery ---------- */
 const dkey=t=>new Date(t).toDateString(),drawNum=k=>{const r=mul(hash('pc-draw'+k));return[0,1,2,3].map(()=>Math.floor(r()*10)).join('')},drawAt=k=>new Date(k+' 17:00').getTime();
 const stake=()=>{const n=Math.max(100,Math.floor(Math.min(S.coins*.05,Math.max(100,eff()*30))));return n};
@@ -1653,7 +1655,7 @@ const ctier=()=>{const v=Math.max(Y().peak,S.coins);let t=0;CT.forEach((x,i)=>{i
 
 /* ---------- UI shell on the left panel ---------- */
 const box=document.createElement('div');box.id='xplus';
-box.innerHTML='<div id="coinName"></div><div id="cmb"><div class="cmbTop"><span id="cmbTxt">COMBO</span><span id="cmbMul"></span></div><div class="cmbBar"><i id="cmbFill"></i></div></div><button class="btn gold" id="frenzy" hidden>FRENZY!</button><button class="btn" id="giftBtn"></button><div id="goalBar"></div><div id="buddyBox"></div>';
+box.innerHTML='<div id="cmb"><div class="cmbTop"><span id="cmbTxt">COMBO</span><span id="cmbMul"></span></div><div class="cmbBar"><i id="cmbFill"></i></div></div><button class="btn gold" id="frenzy" hidden>FRENZY!</button><button class="btn" id="giftBtn"></button><div id="goalBar"></div><div id="buddyBox"></div>';
 $('.left').insertBefore(box,$('#sv'));
 const wxs=document.createElement('span');wxs.id='wx';wxs.hidden=true;{const t=$('.tbw');if(t)t.insertBefore(wxs,t.firstChild)}
 
@@ -1671,7 +1673,7 @@ function uiTick(){if(!U){return}const y=Y(),now=Date.now();
  const left=y.gift+GIFT_MS-now,gb=$('#giftBtn');if(left<=0){gb.disabled=false;gb.textContent='FREE GIFT: +'+fmt(giftReward())}else{gb.disabled=true;gb.textContent='Free gift in '+fmtT(Math.ceil(left/1000))}
  const a=ACH2.find(a=>!(X().ach2||{})[a[0]]);const next=MSP.find(p=>!y.ms[p[0]]);
  $('#goalBar').textContent=a?'NEXT GOAL: '+a[1]+' (+'+fmt(a[3])+' coins)':next?'NEXT GOAL: find '+next[0]+'% of all pets':'All goals done. You are a legend!';
- const t=ctier();if(t!==lastTier){if(lastTier>=0&&t>lastTier){notify('Your coin evolved into a '+CT[t][1]+'!');fireworks(1800)}lastTier=t;$('#coinName').textContent=CT[t][1];const im=$('#coin img');if(im)im.style.filter='drop-shadow(0 8px 0 #0006) drop-shadow(0 0 '+(4+t*4)+'px '+CT[t][2]+')'}
+ const t=ctier();if(t!==lastTier){if(lastTier>=0&&t>lastTier){notify('Your coin evolved!');fireworks(1800)}lastTier=t;const im=$('#coin img');if(im)im.style.filter='drop-shadow(0 8px 0 #0006) drop-shadow(0 0 '+(4+t*4)+'px '+CT[t][2]+')'}
  const bp=buddyPet(),bb=$('#buddyBox');const sig=bp?bp.k+':'+buddyLv():'';if(bb.dataset.s!==sig){bb.dataset.s=sig;bb.innerHTML=bp?'<div class="bdy"><span class="xa">'+bp.art+'</span><span>Buddy: <b>'+esc(bp.name)+'</b> Lv '+buddyLv()+'<br><small>+'+Math.round((window.__xc()-1)*100)+'% coins per click</small></span></div>':'<small>Pick a Buddy in the Lab tab for a click bonus.</small>'}
 }
 setInterval(uiTick,200);
