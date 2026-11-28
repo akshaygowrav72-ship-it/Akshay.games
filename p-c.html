@@ -76,6 +76,7 @@ h1{font:400 22px Impact,sans-serif;margin:0 0 14px;color:var(--brass)}
 .xit.xon:hover{background:none}
 @media(max-width:560px){.xwrap{flex-direction:column}.xside{flex-basis:auto;max-height:150px}}
 </style>
+<style>.topbar .ticker{visibility:hidden}#rv .card,#rv .card .nw{animation:none!important}#ov{z-index:150!important}</style>
 </head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="bv" x="-8%" y="-8%" width="116%" height="124%"><feGaussianBlur in="SourceAlpha" stdDeviation="1.2" result="b"/><feColorMatrix in="b" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="c"/><feMerge><feMergeNode in="c"/><feMergeNode in="SourceGraphic"/></feMerge></filter></svg>
 <div class="app">
@@ -1314,7 +1315,7 @@ ref=function(){_ref();if(!U)return;const x=X();x.runPeak=Math.max(x.runPeak,S.co
 $('#coin').addEventListener('click',e=>{if(!U)return;const cv=clickV(),m=cm();let extra=cv*(m-1);const cr=Math.min(10,S.up.cr||0);if(cr&&rnd()<.05*cr){extra+=cv*m*4;sfx('crit');floatTxt('CRIT!',e.clientX,e.clientY-30)}else sfx('click');if(extra>0)S.coins+=extra;ref()});
 setInterval(()=>{if(!U||document.hidden)return;const e=cps()*(pm()-1)/10;if(e>0)S.coins+=e},100);
 setInterval(()=>{if(!U||document.hidden)return;const n=Math.min(20,S.up.ac||0);if(!n)return;S.coins+=(clickV()+cps()*.02)*cm()*n;S.stats=S.stats||{};S.stats.clicks=(S.stats.clicks||0)+n;ref()},500);
-const _op=window.openPack;window.openPack=function(p){const b=S.coins;const r=_op.apply(this,arguments);if(S.coins<b){X().opens++;sfx('open')}return r};
+const _op=window.openPack;window.openPack=function(p){const b=S.coins;const r=_op.apply(this,arguments);if(S.coins<b)X().opens++;return r};
 $('#up').addEventListener('click',e=>{if(e.target.closest('button:not(:disabled)'))sfx('buy')});
 const bar=document.createElement('div');bar.className='topbar';
 const TICK=['Spin the LUCKY WHEEL on the Daily tab every 2 hours!','Rebirth to earn points for permanent perks.','Random events pop up: coin storms, frenzies, gifts and bosses!','Open packs to collect creatures. Duplicates add coins per second.','Play Snake, Balloon Pop and Digit Recall in the Games tab.','Auto Clickers and Critical Clicks are in the Upgrades tab.','Claim your daily reward every day to build a streak.'];
@@ -1694,8 +1695,8 @@ let lastC=null;setInterval(()=>{if(!U){lastC=null;return}const y=Y();if(lastC!==
 setInterval(()=>{if(!U)return;const y=Y();y.hist.push(Math.log10(Math.max(1,S.coins)));if(y.hist.length>120)y.hist.shift()},60000);
 
 /* ---------- hooks: pack reveals (variants, fireworks, spotlight) ---------- */
-{const _aw=award;award=function(p,i){_aw.apply(this,arguments);try{const k=p.id+i,r=p.items[i][1],y=Y();const v=rollVar();if(v){const q=vInfo(v);(y.vars[k]=y.vars[k]||{})[v]=((y.vars[k]||{})[v]||0)+1;const card=document.querySelector('#rv .card');if(card){const b=document.createElement('div');b.className='vtag';b.style.background=q[4];b.textContent=q[1]+' VARIANT +'+q[3]+'% coins';card.insertBefore(b,card.firstChild)}confetti(70);sfx('ach')}
- if(r>=5)fireworks(2600);const sp=spotPet();if(sp&&sp.k===k){const n=Math.round(Math.max(1000,eff()*600));S.coins+=n;y.spotHits++;notify('SPOTLIGHT CATCH! +'+fmt(n)+' coins')}
+{const _aw=award;award=function(p,i){_aw.apply(this,arguments);try{const k=p.id+i,r=p.items[i][1],y=Y();const v=rollVar();if(v){const q=vInfo(v);(y.vars[k]=y.vars[k]||{})[v]=((y.vars[k]||{})[v]||0)+1;const card=document.querySelector('#rv .card');if(card){const b=document.createElement('div');b.className='vtag';b.style.background=q[4];b.textContent=q[1]+' VARIANT +'+q[3]+'% coins';card.insertBefore(b,card.firstChild);card.classList.add('hasv')}}
+ const sp=spotPet();if(sp&&sp.k===k){const n=Math.round(Math.max(1000,eff()*600));S.coins+=n;y.spotHits++;notify('SPOTLIGHT CATCH! +'+fmt(n)+' coins')}
  save();ref()}catch(e){}}}
 
 /* ---------- fireworks ---------- */
@@ -1744,7 +1745,7 @@ RENDER.xlab=()=>{const y=Y(),own=ownedPets().sort((a,b)=>b.r-a.r).slice(0,400),b
  <div class="panel"><h3>VARIANTS</h3><div class="small">Any pet you open can roll a rare variant. Each variant adds a permanent bonus to all coins. The rarer the variant, the stronger it is.</div><div class="small">${VAR.map(v=>`<span class="vtag" style="background:${v[4]}">${v[1]} +${v[3]}% (${v[2]}% chance)</span>`).join(' ')}</div>${vlist.length?vlist.map(o=>`<div class="xr"><span class="xa">${o.p.art}</span><span style="flex:1"><b>${esc(o.p.name)}</b><br><small>${vInfo(o.v)[1]} variant x${o.n} (+${vInfo(o.v)[3]*o.n}% coins)</small></span></div>`).join(''):'<div class="small">No variants yet. Keep opening packs!</div>'}<div class="small">Variant bonus: +${Math.round((window.__xm()-1)*100)}% coins</div></div>`);
  $('#xbd').onchange=e=>{y.buddy=e.target.value;save2();RENDER.xlab()};
  $$('[data-sell]').forEach(b=>b.onclick=()=>{const r=+b.dataset.sell,c=dupCount(r),v=Math.round(Math.max(100,eff()*(r+1)*15));if(!c)return;takeDupes(r,c);S.coins+=c*v;y.sold+=c;sfx('daily');notify('Sold '+c+' duplicates for '+fmt(c*v)+' coins');cl();save2();RENDER.xlab()});
- $$('[data-fuse]').forEach(b=>b.onclick=()=>{const r=+b.dataset.fuse;if(dupCount(r)<3)return;takeDupes(r,3);const c=PACKOBJ().filter(o=>o.it[1]===r+1);if(!c.length)return;const w=c.map(o=>S.own[o.k]?1:4),t=w.reduce((a,b)=>a+b,0);let x=rnd()*t,pick=c[0];for(let i=0;i<c.length;i++){if((x-=w[i])<0){pick=c[i];break}}y.fused++;sfx('open');award(pick.p,pick.i);cl();RENDER.xlab()})};
+ $$('[data-fuse]').forEach(b=>b.onclick=()=>{const r=+b.dataset.fuse;if(dupCount(r)<3)return;takeDupes(r,3);const c=PACKOBJ().filter(o=>o.it[1]===r+1);if(!c.length)return;const w=c.map(o=>S.own[o.k]?1:4),t=w.reduce((a,b)=>a+b,0);let x=rnd()*t,pick=c[0];for(let i=0;i<c.length;i++){if((x-=w[i])<0){pick=c[i];break}}y.fused++;award(pick.p,pick.i);cl();RENDER.xlab()})};
 
 RENDER.xrew=()=>{const y=Y(),pct=foundPct(),sp=spotPet(),own=!!S.own[sp.k];
  P_('xrew',`<div class="panel"><h3>TODAY'S SPOTLIGHT</h3><div class="xr"><span class="xa">${sp.it[2]}</span><span style="flex:1"><b>${esc(sp.it[0])}</b> (${RN[sp.it[1]]})<br><small>${own?'You own it: it earns 5x passive income today!':'Not owned yet. If you open it today you get a big coin bonus, and it earns 5x passive income today.'}</small></span></div></div>
@@ -1783,7 +1784,7 @@ XG_.slots=['PET SLOTS',()=>{shell('PET SLOTS','Match pets on the reels. Three al
 #cmb{background:#0004;border-radius:10px;padding:6px 8px;margin:8px 0}.cmbTop{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}.cmbBar{height:8px;background:#0006;border-radius:6px;overflow:hidden;margin-top:4px}.cmbBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f0b429,#ff5a5a)}
 #xplus .btn{width:100%;margin-top:6px}#goalBar{font-size:13px;color:var(--mut);margin-top:8px}.bdy{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:8px;font-size:14px}.bdy .xa{width:44px}
 #coin.fz{animation:fzp .35s infinite alternate;filter:drop-shadow(0 0 18px #ff5a5a)}@keyframes fzp{to{transform:scale(1.06) rotate(2deg)}}
-.vtag{display:inline-block;padding:2px 10px;border-radius:99px;color:#101010;font:700 12px Arial;margin:2px}.card .vtag{position:absolute;top:-14px;right:-10px;transform:rotate(8deg);font-size:13px}
+.vtag{display:inline-block;padding:2px 10px;border-radius:99px;color:#101010;font:700 12px Arial;margin:2px}.card .vtag{position:absolute;bottom:-14px;right:-10px;font-size:13px}.card.hasv{margin-bottom:14px}
 .xg6{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;max-width:340px;margin:8px auto}.xg6 button{aspect-ratio:1;font-size:22px;border:2px solid var(--brass);border-radius:8px;background:#0a2c27;color:#fff;cursor:pointer;min-width:0;padding:0}.xg6 button:disabled{background:#2f7a66}
 .xslot{display:flex;gap:8px;justify-content:center;margin:10px}.xslot span{width:84px;height:84px;background:#0a2c27;border:3px solid var(--brass);border-radius:12px;padding:4px;display:flex;align-items:center;justify-content:center}.xslot svg,.xslot img{width:100%;height:100%;object-fit:contain}
 .thg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:8px}.thb{border:3px solid transparent;border-radius:12px;background:var(--bg2);color:var(--cream);padding:8px;cursor:pointer;font:inherit}.thb.sel{border-color:var(--brass)}.thb:disabled{opacity:.45;cursor:not-allowed}.thb i{display:block;height:26px;border-radius:8px;border:3px solid;margin-bottom:6px}.thb b,.thb small{display:block}.thb small{color:var(--mut);font-size:12px}
