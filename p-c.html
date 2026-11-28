@@ -1457,10 +1457,10 @@ const players=LS('pc_players',{}),chats=LS('pc_chats',{global:[]}),groups=LS('pc
 const meCard=()=>({name:U,coins:Math.floor(S.coins),cps:Math.floor(cps()),found:found(),wins:px_().wins,losses:px_().losses,bio:px_().bio,fav:px_().fav,ts:Date.now()});
 const online=n=>players[n]&&Date.now()-(players[n].seen||0)<25000;
 function send(m){if(!U||!NET.pub)return;m.from=U;NET.pub(m);}
-function netStart(){const key=PC_ABLY_KEY||ls.get('pc_ablykey')||'';
+function netStart(){const key=(ls.get('pc_ablykey')||PC_ABLY_KEY||'').trim();
 const local=()=>{try{const bc=new BroadcastChannel('petclicker-plus');bc.onmessage=e=>onMsg(e.data);NET.pub=m=>bc.postMessage(m)}catch(e){NET.pub=()=>{}}NET.mode='local'};
 if(!key)return local();
-const go=()=>{try{const c=new Ably.Realtime({key,echoMessages:false}),ch=c.channels.get('petclicker-plus');ch.subscribe('m',m=>onMsg(m.data));NET.pub=m=>{try{ch.publish('m',m)}catch(e){}};NET.mode='connecting';c.connection.on('connected',()=>{NET.mode='online'});c.connection.on(['disconnected','suspended'],()=>{if(NET.mode==='online')NET.mode='connecting'});c.connection.on('failed',()=>{try{c.close()}catch(e){}local();pop_('Online key did not work. Using local chat instead.')})}catch(e){local();pop_('Online key did not work')}};
+const go=()=>{try{const c=new Ably.Realtime({key,echoMessages:false}),ch=c.channels.get('petclicker-plus');ch.subscribe('m',m=>onMsg(m.data));NET.pub=m=>{try{ch.publish('m',m)}catch(e){}};NET.mode='connecting';c.connection.on('connected',()=>{NET.mode='online'});c.connection.on(['disconnected','suspended'],()=>{if(NET.mode==='online')NET.mode='connecting'});c.connection.on('failed',s=>{const why=s&&s.reason?' (error '+s.reason.code+': '+s.reason.message+')':'';try{c.close()}catch(e){}local();pop_('Online key did not work'+why+'. Using local chat instead.')})}catch(e){local();pop_('Online key did not work')}};
 if(window.Ably)return go();const s=document.createElement('script');s.src='https://cdn.ably.com/lib/ably.min-1.js';s.onload=go;s.onerror=()=>{local();pop_('Could not load the online chat. Using local chat instead.')};document.head.appendChild(s)}
 const addChat=(room,m)=>{(chats[room]=chats[room]||[]).push(m);chats[room]=chats[room].slice(-80);SV('pc_chats',chats);if(cur==='xchat'&&room===ROOM)paintChat()};
 function onMsg(m){if(!U||!m||typeof m.from!=='string'||m.from===U)return;if(m.to&&m.to!==U)return;
