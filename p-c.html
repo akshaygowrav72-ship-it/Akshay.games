@@ -1085,6 +1085,18 @@ function addPack(id,name,cost,names,types,palettes){PACKS.push({id,name,cost,ic:
 addPack('po','Pokemon Pack',3000,['Pikachu','Bulbasaur','Squirtle','Charizard','Mewtwo','Prismatic Rayquaza','Origin Arceus'],['quad','quad','quad','quad','ghost','snake','ghost'],['yYrk','lLrw','bBwc','oOrw','pPwc','lLry','wYwy']);
 addPack('ge','Gemstone Pack',4500,['Quartz','Amethyst','Sapphire','Ruby','Diamond','Rainbow Opal','Void Crystal'],['blob','blob','blob','blob','blob','blob','blob'],['wgiw','pPwm','bBwc','rRwo','icwi','mpbc','kPrc']);
 addPack('mc','Minecraft Pack',6500,['Pig','Creeper','Wolf','Iron Golem','Ender Dragon','Rainbow Axolotl','The Warden'],['quad','robot','quad','robot','snake','quad','robot'],['mMrm','lLkk','wGwk','gGwr','kPpm','mpbc','kCbc']);
+/* ---------- 10 more packs ---------- */
+const emo=e=>`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><text x="50" y="54" font-size="72" text-anchor="middle" dominant-baseline="middle">${e}</text></svg>`;
+PACKS.push({id:'nxvehicle',name:'Vehicle Pack',cost:500,ic:0,items:[['Scooter',0,emo('🛴')],['Bicycle',1,emo('🚲')],['Race Car',2,emo('🚗')],['Steam Train',3,emo('🚂')],['Helicopter',4,emo('🚁')]]});
+PACKS.push({id:'nxfruit',name:'Fruit Pack',cost:900,ic:0,items:[['Apple',0,emo('🍎')],['Orange',1,emo('🍊')],['Grapes',2,emo('🍇')],['Pineapple',3,emo('🍍')],['Dragon Fruit',4,emo('🐲')]]});
+PACKS.push({id:'nxweather',name:'Weather Pack',cost:2000,ic:0,items:[['Cloud',0,emo('☁️')],['Raincloud',1,emo('🌧️')],['Rainbow',2,emo('🌈')],['Tornado',3,emo('🌪️')],['Lightning Bolt',4,emo('⚡')]]});
+PACKS.push({id:'nxschool',name:'School Pack',cost:5000,ic:0,items:[['Pencil',0,emo('✏️')],['Ruler',1,emo('📏')],['Backpack',2,emo('🎒')],['School Bus',3,emo('🚌')],['Graduate Cap',4,emo('🎓')]]});
+PACKS.push({id:'nxdesert',name:'Desert Pack',cost:12000,ic:0,items:[['Cactus',0,emo('🌵')],['Scorpion',1,emo('🦂')],['Lizard',2,emo('🦎')],['Rattlesnake',3,emo('🐍')],['Golden Dunes',4,emo('🏜️')]]});
+PACKS.push({id:'nxtool',name:'Tool Pack',cost:30000,ic:0,items:[['Hammer',0,emo('🔨')],['Wrench',1,emo('🔧')],['Hand Saw',2,emo('🪚')],['Pickaxe',3,emo('⛏️')],['Master Toolbox',4,emo('🧰')]]});
+PACKS.push({id:'nxscience',name:'Science Pack',cost:80000,ic:0,items:[['Test Tube',0,emo('🧪')],['Magnet',1,emo('🧲')],['Microscope',2,emo('🔬')],['DNA Helix',3,emo('🧬')],['Super Atom',4,emo('⚛️')]]});
+PACKS.push({id:'nxmusic',name:'Music Pack',cost:200000,ic:0,items:[['Drum',0,emo('🥁')],['Guitar',1,emo('🎸')],['Trumpet',2,emo('🎺')],['Grand Piano',3,emo('🎹')],['Maestro',4,emo('🎼')]]});
+PACKS.push({id:'nxcircus',name:'Circus Pack',cost:600000,ic:0,items:[['Balloon',0,emo('🎈')],['Juggler',1,emo('🤹')],['Clown',2,emo('🤡')],['Ferris Wheel',3,emo('🎡')],['Big Top',4,emo('🎪')]]});
+PACKS.push({id:'nxclothing',name:'Clothing Pack',cost:1500000,ic:0,items:[['Sock',0,emo('🧦')],['T-Shirt',1,emo('👕')],['Cap',2,emo('🧢')],['Cool Shades',3,emo('🕶️')],['Legendary Coat',4,emo('🥼')]]});
 const normalPacks=PACKS.filter(p=>p.id!=='ky');normalPacks.forEach((p,i)=>{p.et=(.005-.004*i/(normalPacks.length-1))/100;p.items.push([p.id==='bc'?'High Lord Babel':p.name.replace(/ Pack$/,'')+' Eternal Sovereign',8,p.id==='bc'?`<img alt="High Lord Babel" src="${BABEL_ART}">`:xk('ghost','LGly',xcrown(1,'l'))])});
 const secretPackIndex=PACKS.findIndex(p=>p.id==='ky');if(secretPackIndex>=0)PACKS.push(PACKS.splice(secretPackIndex,1)[0]);
 const astrals={id:'as',name:'Astral Lottery Rewards',cost:0,ic:0,items:[['Astral Leviathan',9,xd({p:'p',P:'b',d:'w',y:'c'})],['Astral Phoenix',9,xk('bird','mpbc',xspark)],['Astral Crown',9,xk('ghost','pPwy',xcrown(1))]]};PACKS.push(astrals);
