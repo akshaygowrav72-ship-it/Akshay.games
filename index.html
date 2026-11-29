@@ -220,6 +220,19 @@
         0 10px 22px rgba(0, 0, 0, 0.18);
     }
 
+    .solo-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      margin-top: 24px;
+    }
+
+    /* Don't Click the Button */
+    #dont-click {
+      background: #fff;
+      color: #000;
+      border: 2px solid #222;
+    }
+
     footer {
       margin-top: auto;
       padding: 0 16px 24px;
@@ -312,8 +325,8 @@
         SkyForge
       </a>
 
-      <a href="p-c.html" class="btn" id="pet-clicker">
-        Pet Clicker
+      <a href="dctb.html" class="btn" id="dont-click">
+        Don't Click the Button
       </a>
     </div>
 
@@ -332,6 +345,12 @@
         id="mayhem-city"
       >
         Mayhem City
+      </a>
+    </div>
+
+    <div class="solo-row">
+      <a href="p-c.html" class="btn" id="pet-clicker">
+        Pet Clicker
       </a>
     </div>
   </main>
