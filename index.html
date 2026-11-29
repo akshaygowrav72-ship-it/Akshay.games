@@ -71,7 +71,7 @@
 
     .simulator-row {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 24px;
     }
 
@@ -179,9 +179,9 @@
 
     /* City Sandbox */
     #godling {
-      background: #40e0d0;
-      color: #000;
-      text-shadow: none;
+      background: #808080;
+      color: #fff;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
       border: 2px solid rgba(0, 0, 0, 0.2);
     }
 
@@ -192,6 +192,13 @@
 
     #ms {
       background: #ffbf00;
+      color: #fff;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Battle Simulator */
+    #battle-simulator {
+      background: #FFD3AC;
       color: #fff;
       text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
     }
@@ -238,7 +245,8 @@
     }
 
     @media (max-width: 520px) {
-      .grid {
+      .grid,
+      .simulator-row {
         grid-template-columns: 1fr;
       }
 
@@ -312,6 +320,10 @@
     <div class="simulator-row">
       <a href="m-s.html" class="btn" id="ms">
         Middle School Simulator
+      </a>
+
+      <a href="battle-simulator.html" class="btn" id="battle-simulator">
+        Battle Simulator
       </a>
 
       <a
