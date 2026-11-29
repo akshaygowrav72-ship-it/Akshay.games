@@ -65,7 +65,7 @@ h1{font:400 22px Impact,sans-serif;margin:0 0 14px;color:var(--brass)}
 .card h2,.cell b,.pv .cell b{font-family:Arial,Helvetica,sans-serif!important;letter-spacing:.2px}
 </style><link href="https://fonts.googleapis.com/css2?family=Anton&family=Press+Start+2P&display=swap" rel="stylesheet"><style>
 .xwrap{display:flex;gap:12px;align-items:stretch}
-.xside{flex:0 0 150px;max-height:340px;overflow:auto;background:#0004;border-radius:10px;padding:8px}
+.xside{flex:0 0 170px;max-height:340px;overflow:auto;background:#0004;border-radius:10px;padding:8px}
 .xmain{flex:1;min-width:0}
 .xsh{font-size:10px;letter-spacing:1px;color:var(--mut);margin:8px 4px 4px}
 .xsh:first-child{margin-top:0}
@@ -73,6 +73,7 @@ h1{font:400 22px Impact,sans-serif;margin:0 0 14px;color:var(--brass)}
 .xit:hover{background:#ffffff14}
 .xit.on{background:var(--brass);color:#134a42;font-weight:bold}
 .xit.xon{display:flex;justify-content:space-between;align-items:center;gap:6px;cursor:default}
+.xit.xon>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:normal}.xit.xon>.xmini{flex:none}
 .xit.xon:hover{background:none}
 @media(max-width:560px){.xwrap{flex-direction:column}.xside{flex-basis:auto;max-height:150px}}
 </style>
@@ -1566,7 +1567,7 @@ $('#xcpu').onclick=()=>startBattle({});$$('[data-ch]').forEach(b=>b.onclick=()=>
 let ROOM='global';
 function paintChat(){const l=$('#xlog');if(!l)return;l.innerHTML=(chats[ROOM]||[]).map(m=>`<div><b>${esc(m.u)}:</b> ${esc(m.text)}${m.u!==U&&online(m.u)?` <button class="xmini" data-ch="${esc(m.u)}">battle</button>`:''}</div>`).join('')||'<div class="small">No messages yet.</div>';l.scrollTop=1e9;$$('#xlog [data-ch]').forEach(b=>b.onclick=()=>challenge(b.dataset.ch))}
 RENDER.xchat=()=>{const mine=Object.values(groups).filter(g=>g.members.includes(U));if(ROOM!=='global'&&!mine.some(g=>g.id===ROOM))ROOM='global';const g=groups[ROOM];const names=others();
-P_('xchat',`<div class="panel"><h3>CHAT</h3>${netNote()}<div class="xwrap"><div class="xside"><div class="xsh">ROOMS</div><div class="xit ${ROOM==='global'?'on':''}" data-rm="global"># Everyone</div>${mine.map(g=>`<div class="xit ${ROOM===g.id?'on':''}" data-rm="${g.id}">${esc(g.name)}</div>`).join('')}<div class="xsh">ONLINE</div>${names.filter(online).map(n=>`<div class="xit xon"><span>${esc(n)}</span><button class="xmini" data-on="${esc(n)}">battle</button></div>`).join('')||'<div class="small">Nobody yet.</div>'}</div><div class="xmain">${g?`<div class="small">Members: ${g.members.map(esc).join(', ')}</div>`:''}<div id="xlog"></div><div class="orow"><input id="xin" maxlength="200" placeholder="Message" style="flex:1;min-width:0"><button class="btn sm" id="xsend">SEND</button></div></div></div></div>
+P_('xchat',`<div class="panel"><h3>CHAT</h3>${netNote()}<div class="xwrap"><div class="xside"><div class="xsh">ROOMS</div><div class="xit ${ROOM==='global'?'on':''}" data-rm="global"># Everyone</div>${mine.map(g=>`<div class="xit ${ROOM===g.id?'on':''}" data-rm="${g.id}">${esc(g.name)}</div>`).join('')}<div class="xsh">ONLINE</div>${names.filter(online).map(n=>`<div class="xit xon"><span style="font-size:${Math.max(8,Math.min(14,Math.floor(152/Math.max(1,n.length))))}px">${esc(n)}</span><button class="xmini" data-on="${esc(n)}">battle</button></div>`).join('')||'<div class="small">Nobody yet.</div>'}</div><div class="xmain">${g?`<div class="small">Members: ${g.members.map(esc).join(', ')}</div>`:''}<div id="xlog"></div><div class="orow"><input id="xin" maxlength="200" placeholder="Message" style="flex:1;min-width:0"><button class="btn sm" id="xsend">SEND</button></div></div></div></div>
 <div class="panel"><h3>${g?'ADD PEOPLE TO '+esc(g.name):'NEW GROUP CHAT'}</h3>${g?'':'<input id="xgn" maxlength="24" placeholder="Group name">'}<div>${names.filter(n=>!g||!g.members.includes(n)).map(n=>`<label style="display:block"><input type="checkbox" value="${esc(n)}" class="xpick"> ${esc(n)}</label>`).join('')}</div><input id="xadd" maxlength="16" placeholder="Or type a username"><button class="btn sm green" id="xmk">${g?'ADD':'CREATE GROUP'}</button></div>
 `);
 paintChat();const sendIt=()=>{const v=$('#xin').value.trim();if(!v)return;addChat(ROOM,{u:U,text:v});const gr=groups[ROOM];if(gr)gr.members.filter(n=>n!==U).forEach(n=>send({t:'chat',room:ROOM,text:v,to:n}));else send({t:'chat',room:'global',text:v,id:Date.now().toString(36)+Math.random().toString(36).slice(2,8)});$('#xin').value=''};
