@@ -1,131 +1,167 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Don't Click the Button</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calorie Clash</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
 <style>
+:root{--bg:#f6efe4;--ink:#2a1d17;--soft:#7a6a5e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#24201c;--ink:#f6efe4;--soft:#b5a798;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#24201c;--ink:#f6efe4;--soft:#b5a798;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;background:#fff;color:#222;font-family:'Roboto',system-ui,sans-serif;text-align:center;padding:16px;user-select:none;-webkit-user-select:none}
-h1{font:700 clamp(30px,6vw,48px) 'Playfair Display',serif;margin:18px 0 6px}
-#top{display:flex;gap:20px;font-weight:700;color:#777;flex-wrap:wrap;justify-content:center}
-#hp{color:#e5231b;letter-spacing:2px}
-#msg{font-size:clamp(20px,3.5vw,30px);font-weight:700;min-height:2.6em;margin:14px 0 2px;max-width:720px}
-#sub{min-height:1.6em;color:#666;margin-bottom:10px}
-#stage{position:relative;width:min(760px,100%);height:340px;border:2px dashed #ccc;border-radius:12px;overflow:hidden;touch-action:manipulation}
-#btn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:22px 36px;font:700 clamp(18px,3vw,26px) 'Roboto',sans-serif;color:#fff;background:#e5231b;border:0;border-radius:14px;box-shadow:0 8px 0 #8f130e;cursor:pointer;white-space:nowrap;transition:left .12s,top .12s,background .1s}
-#btn:active{box-shadow:0 3px 0 #8f130e}
-.shake{animation:sh .12s infinite}
-@keyframes sh{50%{margin-left:7px}}
-#bar{position:absolute;left:0;bottom:0;height:8px;width:0;background:#2e9e4f}
-.pop{position:absolute;transform:translateX(-50%);background:#fff;border:3px solid #e5231b;border-radius:8px;padding:10px 16px;box-shadow:0 6px 20px #0003;z-index:2;font-size:15px}
-.pop button{margin-top:6px;padding:6px 12px;font-weight:700;cursor:pointer}
-#end{display:none;position:absolute;inset:0;background:#fff;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-weight:700;font-size:20px;z-index:3}
-.b{padding:12px 20px;font:700 18px 'Roboto',sans-serif;border:0;border-radius:10px;background:#2e9e4f;color:#fff;cursor:pointer}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Bricolage Grotesque',system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px}
+h1{font-weight:800;font-size:2rem;margin:4px 0 0;letter-spacing:-.02em}
+.sub{color:var(--soft);margin:2px 0 12px;font-size:.95rem;text-align:center}
+.score{display:flex;gap:22px;font-weight:800;font-size:1.1rem;margin-bottom:12px}
+.score span{font-weight:500;color:var(--soft);font-size:.85rem;margin-right:4px}
+.arena{position:relative;display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:820px;min-height:420px;border-radius:22px;overflow:hidden}
+.card{border:0;font:inherit;color:#fff7ec;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px 14px;cursor:pointer;text-align:center;transition:filter .2s}
+.card:nth-child(1){background:#d9482f}
+.card:nth-child(2){background:#1f5c7a}
+.card:not(:disabled):hover{filter:brightness(1.1)}
+.card:focus-visible{outline:4px solid #f5c84b;outline-offset:-6px}
+.card:disabled{cursor:default}
+.card.lose{filter:saturate(.4) brightness(.8)}
+.card.win{box-shadow:inset 0 0 0 6px #f5c84b}
+.pic{width:170px;height:170px;border-radius:14px;overflow:hidden;display:grid;place-items:center;background:rgba(255,255,255,.15);box-shadow:0 4px 14px rgba(0,0,0,.35);flex-shrink:0}
+.pic img{width:100%;height:100%;object-fit:cover}
+.emoji{font-size:4.5rem;line-height:1}
+.pic.flag{background:transparent;box-shadow:none}
+.pic.flag .emoji{font-size:7rem}
+.name{font-weight:800;font-size:1.5rem;line-height:1.1}
+.cat{font-size:.8rem;opacity:.8}
+.val{font-weight:800;font-size:2rem;min-height:2.4rem;font-variant-numeric:tabular-nums}
+.unit{font-size:.8rem;opacity:.85;min-height:1rem}
+.vs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:#f5c84b;color:#2a1d17;display:grid;place-items:center;font-weight:800;pointer-events:none}
+.msg{min-height:2.6rem;margin:14px 0 6px;font-weight:800;font-size:1.2rem;text-align:center}
+.btn{border:0;background:#f5c84b;color:#2a1d17;font:inherit;font-weight:800;padding:12px 26px;border-radius:99px;cursor:pointer;font-size:1rem}
+.btn[hidden],.arena[hidden]{display:none}
+.note{color:var(--soft);font-size:.78rem;max-width:620px;text-align:center;margin-top:18px}
+@media (max-width:560px){.arena{min-height:560px;grid-template-columns:1fr;grid-template-rows:1fr 1fr}.pic{width:110px;height:110px}.emoji{font-size:3.2rem}.pic.flag .emoji{font-size:5rem}.name{font-size:1.2rem}}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
 </style>
 </head>
 <body>
-<h1>Don't Click the Button</h1>
-<div id="top"><span id="lv"></span><span id="hp"></span><span id="bs"></span></div>
-<div id="msg" role="status"></div>
-<div id="sub"></div>
-<div id="stage">
-  <button id="btn">DON'T CLICK</button>
-  <div id="bar"></div>
-  <div id="end">
-    <div id="endmsg"></div>
-    <div><button class="b" id="share">Share result</button> <button class="b" id="again" style="background:#e5231b">Play again</button></div>
-  </div>
+<h1>Calorie Clash</h1>
+<p class="sub">Tap the one with more calories.</p>
+<div class="score"><div><span>Question</span><b id="qn">1</b>/28</div><div><span>Score</span><b id="sc">0</b></div></div>
+<div class="arena" id="arena">
+  <button class="card" id="c0"></button>
+  <button class="card" id="c1"></button>
+  <div class="vs">VS</div>
 </div>
+<div class="msg" id="msg" aria-live="polite"></div>
+<button class="btn" id="next" hidden>Next</button>
+<p class="note">Food values are typical servings. Vehicles = energy in a full tank or battery. Buildings &amp; landmarks = a day of energy use. Countries = food eaten by the whole population in a day. Non-food values are rough estimates, all in kcal. Photos come from Unsplash, Pexels and Wikipedia, are representative only, and need an internet connection. Countries show flags.</p>
 <script>
-const $=s=>document.querySelector(s),btn=$('#btn'),st=$('#stage'),msg=$('#msg'),sub=$('#sub'),bar=$('#bar'),R=n=>Math.floor(Math.random()*n),TOTAL=50;
-let lvl=0,lives=3,fails=0,T=[],cur,busy=0,t0=Date.now(),bestLvl=0;
-try{bestLvl=+localStorage.getItem('dcb50')||0}catch(e){}
-const tm=(f,ms)=>{const i=setTimeout(f,ms);T.push(i);return i},
-iv=(f,ms)=>{T.push(setInterval(f,ms))},
-stopAll=()=>{T.forEach(i=>{clearTimeout(i);clearInterval(i)});T=[]},
-say=(m,s='')=>{msg.textContent=m;sub.textContent=s},
-place=(x,y)=>{btn.style.left=x+'%';btn.style.top=y+'%'},
-rp=()=>place(12+Math.random()*76,15+Math.random()*70),
-dist=e=>{const r=btn.getBoundingClientRect();return Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2))},
-fill=ms=>{bar.style.transition='none';bar.style.width=0;bar.offsetWidth;bar.style.transition='width '+ms+'ms linear';bar.style.width='100%'},
-hud=()=>{$('#lv').textContent='Level '+(lvl+1)+' / '+TOTAL;$('#hp').textContent='❤️'.repeat(lives)+'🖤'.repeat(3-lives);$('#bs').textContent='Best: level '+bestLvl},
-popup=txt=>{const p=document.createElement('div');p.className='pop';p.style.left=(25+R(50))+'%';p.style.top=(4+R(45))+'%';p.innerHTML='<b>⚠️ '+txt+'</b><br><button>OK</button>';p.querySelector('button').onclick=()=>fail('That was a fake popup. Sad.');st.appendChild(p)};
+const D=[
+["Apple","🍎","Food",95],["Banana","🍌","Food",105],["Big Mac","🍔","Food",563],["Pepperoni pizza slice","🍕","Food",300],["Avocado","🥑","Food",240],["Egg","🥚","Food",70],["Large fries","🍟","Food",500],["10 chicken nuggets","🍗","Food",420],["Sushi roll","🍣","Food",250],["Burrito","🌯","Food",800],["Caesar salad","🥗","Food",480],["Bowl of rice","🍚","Food",205],["Bacon slice","🥓","Food",45],["Whole large pizza","🍕","Food",2400],
+["Can of Coke","🥤","Drinks",140],["Glass of water","💧","Drinks",0],["Beer","🍺","Drinks",150],["Latte","☕","Drinks",190],["Venti Frappuccino","🧋","Drinks",460],["Milkshake","🥛","Drinks",700],["Glass of orange juice","🍊","Drinks",110],["Glass of red wine","🍷","Drinks",125],["Red Bull","⚡","Drinks",110],["Eggnog","🥂","Drinks",350],["Piña colada","🍹","Drinks",245],
+["Glazed donut","🍩","Desserts",250],["Cheesecake slice","🍰","Desserts",400],["Oreo","🍪","Desserts",53],["Scoop of ice cream","🍨","Desserts",140],["Brownie","🍫","Desserts",250],["Tiramisu","🍮","Desserts",450],["Cinnamon roll","🥐","Desserts",450],["Snickers bar","🍬","Desserts",250],["Macaron","🧁","Desserts",70],["Funnel cake","🎪","Desserts",760],["Pint of ice cream","🍦","Desserts",1000],
+["Nissan Leaf","🔋","Vehicles",34400],["Tesla Model 3","🚗","Vehicles",51600],["Honda Civic","🚙","Vehicles",360000],["Ford F-150","🛻","Vehicles",754000],["Harley-Davidson","🏍️","Vehicles",130000],["School bus","🚌","Vehicles",1960000],["Boeing 747","✈️","Vehicles",2000000000],["Electric scooter","🛴","Vehicles",430],
+["Apartment","🏢","Buildings & landmarks",6900],["House","🏠","Buildings & landmarks",26000],["McDonald's","🍟","Buildings & landmarks",520000],["Walmart","🏬","Buildings & landmarks",6000000],["Eiffel Tower","🗼","Buildings & landmarks",17700000],["Empire State Building","🏙️","Buildings & landmarks",94000000],
+["Monaco","🇲🇨","Countries",120000000],["Iceland","🇮🇸","Countries",1250000000],["Australia","🇦🇺","Countries",83000000000],["Singapore","🇸🇬","Countries",16500000000],["Japan","🇯🇵","Countries",330000000000],["Nigeria","🇳🇬","Countries",570000000000],["Brazil","🇧🇷","Countries",690000000000],["United States","🇺🇸","Countries",1270000000000],["India","🇮🇳","Countries",3600000000000],["China","🇨🇳","Countries",4500000000000]
+].map(([name,emoji,cat,kcal])=>({name,emoji,cat,kcal}));
 
-function start(){stopAll();btn.style.cssText='';btn.className='';btn.textContent="DON'T CLICK";bar.style.transition='none';bar.style.width=0;
- document.querySelectorAll('.pop').forEach(p=>p.remove());$('#end').style.display='none';
- if(lvl+1>bestLvl){bestLvl=lvl+1;try{localStorage.setItem('dcb50',bestLvl)}catch(e){}}
- const d=1+lvl*5/49;cur=M[lvl%10];say(typeof cur.t==='function'?cur.t(d):cur.t);hud();cur.init(d)}
-function win(){if(busy)return;busy=1;stopAll();say('✅ Cleared!');tm(()=>{busy=0;lvl++;lvl<TOTAL?start():end()},1000)}
-function fail(why){if(busy)return;busy=1;stopAll();fails++;lives--;hud();
- if(lives>0){say('❌ '+why,'Lives left: '+lives+'. Restarting level…');tm(()=>{busy=0;start()},1400)}
- else{say('💀 '+why,'Out of lives. Back to level 1!');tm(()=>{busy=0;lvl=0;lives=3;start()},2400)}}
-function end(){stopAll();btn.style.display='none';bar.style.width=0;const s=Math.round((Date.now()-t0)/1000);
- say('🏆 You won by doing nothing.','');$('#endmsg').innerHTML='🏆 All 50 levels beaten<br><span style="font-weight:400;font-size:16px">Time: '+s+'s · Lives lost: '+fails+'</span>';$('#end').style.display='flex';
- $('#share').onclick=e=>{navigator.clipboard?.writeText("I beat all 50 levels of Don't Click the Button in "+s+'s. Can you? '+location.href);e.target.textContent='Copied!'}}
-$('#again').onclick=()=>{lvl=0;lives=3;fails=0;busy=0;t0=Date.now();$('#share').textContent='Share result';start()};
+const U=id=>`https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=400&h=400&q=80`;
+const PX=id=>`https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=400&h=400&fit=crop`;
+// Direct Unsplash/Pexels photos. To swap one: "Item name": PX(pexelsPhotoNumber) or U("unsplashId")
+const PHOTO={
+"Apple":PX(1630588),"Banana":PX(8594266),"Avocado":PX(557659),"Large fries":PX(1583884),
+"Big Mac":U("1568901346375-23c9450c58cd"),
+"Pepperoni pizza slice":U("1513104890138-7c749659a591"),"Whole large pizza":U("1513104890138-7c749659a591"),
+"Sushi roll":U("1579871494447-9811cf80d66c"),
+"Latte":U("1509042239860-f550ce710b93"),
+"Glazed donut":U("1551024601-bec78aea704b"),
+"Scoop of ice cream":U("1563805042-7684c019e1cb"),"Pint of ice cream":U("1563805042-7684c019e1cb"),
+"Cheesecake slice":U("1578985545062-69928b1d9587"),
+"Tesla Model 3":U("1560958089-b8a1929cea89"),
+"Honda Civic":PX(170811),
+"Harley-Davidson":U("1558981806-ec527fa84c39"),
+"Boeing 747":U("1436491865332-7a61a109cc05"),
+"House":U("1600596542815-ffad4c1539a9"),
+"Apartment":U("1486406146926-c627a92ad1ab"),
+"Empire State Building":U("1486406146926-c627a92ad1ab")
+};
+// Fallback: lead image of this Wikipedia article (countries use flags, so none listed)
+const WIKI={
+"Egg":"Egg as food","10 chicken nuggets":"Chicken nugget","Burrito":"Burrito","Caesar salad":"Caesar salad","Bowl of rice":"Cooked rice","Bacon slice":"Bacon",
+"Can of Coke":"Coca-Cola","Glass of water":"Drinking water","Beer":"Beer","Venti Frappuccino":"Frappuccino","Milkshake":"Milkshake","Glass of orange juice":"Orange juice","Glass of red wine":"Red wine","Red Bull":"Red Bull","Eggnog":"Eggnog","Piña colada":"Piña colada",
+"Oreo":"Oreo","Brownie":"Chocolate brownie","Tiramisu":"Tiramisu","Cinnamon roll":"Cinnamon roll","Snickers bar":"Snickers","Macaron":"Macaron","Funnel cake":"Funnel cake",
+"Nissan Leaf":"Nissan Leaf","Ford F-150":"Ford F-Series","School bus":"School bus","Electric scooter":"Motorized scooter",
+"McDonald's":"McDonald's","Walmart":"Walmart","Eiffel Tower":"Eiffel Tower"
+};
+const cache={};
+function wikiPhoto(d){
+  if(!WIKI[d.name])return Promise.resolve(null);
+  return fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(WIKI[d.name]))
+    .then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>j.thumbnail.source)
+    .catch(()=>null);
+}
+function photoURL(d){
+  if(d.cat==="Countries")return Promise.resolve(null);
+  if(PHOTO[d.name])return Promise.resolve(PHOTO[d.name]);
+  if(!cache[d.name])cache[d.name]=wikiPhoto(d).then(u=>{if(!u)delete cache[d.name];return u});
+  return cache[d.name];
+}
+// Emoji shows while loading, and stays if a photo fails. Countries show a big flag only.
+function showPhoto(box,d){
+  box.classList.toggle("flag",d.cat==="Countries");
+  box.innerHTML=`<div class="emoji">${d.emoji}</div>`;
+  if(d.cat==="Countries")return;
+  photoURL(d).then(u=>{
+    if(!u)return;
+    const img=new Image();
+    img.referrerPolicy="no-referrer";
+    img.alt="Photo representing "+d.name;
+    img.onload=()=>box.replaceChildren(img);
+    img.src=u;
+  });
+}
 
-btn.onclick=()=>!busy&&cur.click&&cur.click();
-btn.onpointerdown=e=>!busy&&cur.down&&cur.down(e);
-btn.onpointerup=btn.onpointerleave=btn.onpointercancel=()=>cur.up&&cur.up();
-btn.oncontextmenu=e=>e.preventDefault();
-st.onpointermove=e=>!busy&&cur.move&&cur.move(e);
-st.onpointerdown=e=>!busy&&cur.stage&&cur.stage(e);
-
-/* d = difficulty, 1 at level 1 up to 6 at level 50 (500% harder) */
-const M=[
-{t:"Don't click the button.",init(d){const ms=3000+2000*d,b=["DON'T CLICK",'FREE $$$','😈','CLICK ME'];fill(ms);sub.textContent='It looks so clickable, right?';
- if(d>1.8){btn.classList.add('shake');let i=0;iv(()=>{btn.textContent=b[i++%4]},900/d)}
- if(d>3)tm(()=>popup('Click OK to continue'),ms*.4);
- tm(win,ms)},
- click(){fail('You clicked. Why.')}},
-
-{t:"Okay fine. Now click the button.",init(d){this.n=0;this.max=Math.round(5+2*d);this.r=70+20*d;this.last=0;rp();sub.textContent='Just catch it.'},
- stage(e){const now=Date.now();if(this.n<this.max&&dist(e)<this.r&&now-this.last>130){this.last=now;this.n++;rp();sub.textContent=this.n<this.max?'Dodge '+this.n+'/'+this.max:'It is exhausted. Go.'}},
- move(e){this.stage(e)},click(){win()}},
-
-{t:"Don't click the button. Seriously.",init(d){const b=['FREE $1,000,000','CLICK = FREE PS5','🎁 PRIZE INSIDE','YOU WON!!!'],ms=5000+1500*d;let i=0;fill(ms);btn.classList.add('shake');sub.textContent='Limited time offer!!!';
- iv(()=>{btn.textContent=b[i++%4]},1000/Math.sqrt(d));if(d>2)iv(rp,1500/d);tm(win,ms)},
- click(){fail('You fell for the free prize.')}},
-
-{t:d=>'Click the button '+Math.round(6+4*d)+' times.',init(d){this.d=d;this.n=0;this.s=1;this.N=Math.round(6+4*d);this.lim=this.N*600/(1+.15*d);this.go=0},
- click(){if(!this.go){this.go=1;fill(this.lim);tm(()=>fail('Too slow!'),this.lim)}
-  this.n++;this.s=Math.max(.2,this.s*(.93-.005*this.d));btn.style.transform='translate(-50%,-50%) scale('+this.s+')';if(this.d>2)rp();
-  sub.textContent=['Ow.','Stop that.','That hurts.','Please.','I have a family.'][this.n%5]+'  '+this.n+'/'+this.N;if(this.n>=this.N)win()}},
-
-{t:"Click the button. (It's invisible.)",init(d){this.d=d;btn.style.opacity=.02;btn.style.transform='translate(-50%,-50%) scale('+1/(1+.2*d)+')';rp();
- sub.textContent=d<4.5?'Move around. I will tell you how warm you are.':'No hints. Good luck.';const ms=22000-2000*d;fill(ms);tm(()=>fail("Time's up."),ms)},
- move(e){if(this.d<4.5){const x=dist(e);sub.textContent=x<60?'🔥 Burning!':x<150?'♨️ Hot':x<300?'🌤️ Warm':'🧊 Freezing'}},
- stage(e){this.move(e)},click(){btn.style.opacity=1;win()}},
-
-{t:"Click when it says CLICK. Don't when it says DON'T.",init(d){this.n=0;this.N=Math.round(4+2*d);this.w=1000/(1+.2*(d-1));this.on=null;tm(()=>this.r(),900)},
- r(){this.on=Math.random()<.5;btn.textContent=this.on?'CLICK':"DON'T";btn.style.background=this.on?'#2e9e4f':'#e5231b';sub.textContent=this.n+' / '+this.N;this.h=tm(()=>this.on?fail('Too slow! It said CLICK.'):this.ok(),this.w)},
- ok(){this.on=null;if(++this.n>=this.N)return win();btn.style.background='';tm(()=>this.r(),250)},
- click(){if(this.on===null)return fail('Wait for it…');if(!this.on)return fail("It said DON'T!");clearTimeout(this.h);this.ok()}},
-
-{t:"",init(d){this.d=d;this.n=0;this.N=Math.round(3+d);this.ms=3000/(1+.1*(d-1));this.r()},
- r(){const k=1+R(3+Math.floor(this.d));this.need=k%2===0;this.got=0;msg.textContent='Do '+'not '.repeat(k)+'click the button.';sub.textContent='Round '+(this.n+1)+' / '+this.N+' · '+(this.ms/1000).toFixed(1)+' seconds';fill(this.ms);this.h=tm(()=>this.need?fail('You were supposed to click.'):this.ok(),this.ms)},
- ok(){if(++this.n>=this.N)return win();this.r()},
- click(){if(!this.need)return fail('Do NOT. Double negatives only cancel in pairs.');if(this.got)return;this.got=1;clearTimeout(this.h);tm(()=>this.ok(),400)}},
-
-{t:d=>"Don't click the button. Hold it instead. "+((3000+700*d)/1000).toFixed(1)+" seconds.",init(d){this.h=0;this.ms=3000+700*d;if(d>2){const j=Math.round(3*d);iv(()=>{btn.style.marginLeft=(R(2*j+1)-j)+'px';btn.style.marginTop=(R(2*j+1)-j)+'px'},120)}},
- down(){this.h=1;fill(this.ms);this.w=tm(win,this.ms)},
- up(){if(this.h&&!busy){this.h=0;fail('You let go. Weak hands.')}}},
-
-{t:"Click the button. (It's tiny.)",init(d){this.d=d;this.s=Math.max(3,Math.round(7-d*.7));this.g=Math.max(1,5-d*.6);this.m=0;
- btn.style.cssText='padding:0;width:'+this.s+'px;height:'+this.s+'px;border-radius:3px;font-size:0;box-shadow:none';rp();sub.textContent='Every miss makes it bigger.'},
- stage(e){if(e.target===btn)return;this.m++;this.s+=this.g;btn.style.width=btn.style.height=this.s+'px';if(this.d>3)rp();sub.textContent='Misses: '+this.m},
- click(){win()}},
-
-{t:"Boss level. Don't click the button.",init(d){const ms=8000+2500*d;fill(ms);
- [[.15,"I'll give you $5."],[.3,'$50?'],[.45,'Everyone else already clicked.'],[.8,'Your phone is ringing. It is Mom.'],[.92,'Almost… do nothing. DO NOTHING.']].forEach(([p,x])=>tm(()=>sub.textContent=x,ms*p));
- tm(()=>btn.classList.add('shake'),ms*.25);tm(()=>btn.textContent='PLEASE',ms*.38);
- const pops=Math.min(6,1+Math.floor(d/1.2));for(let i=0;i<pops;i++)tm(()=>popup('Your computer has '+(3+i)+' viruses.'),ms*(.45+.08*i));
- if(d>3)iv(rp,3900/d);tm(win,ms)},
- click(){fail('You clicked. So close to being a legend.')}}
-];
-start();
+const $=id=>document.getElementById(id);
+const fmt=n=>n>=1e9?(n/1e9).toLocaleString(undefined,{maximumFractionDigits:2})+" billion":n>=1e6?(n/1e6).toLocaleString(undefined,{maximumFractionDigits:2})+" million":n.toLocaleString();
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const N=28;let q=0,sc=0,qs=[],pair=[],over=false,locked=false;
+function build(){
+  const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  qs=[];
+  [...new Set(D.map(d=>d.cat))].forEach(c=>{const p=sh(D.filter(d=>d.cat===c));while(p.length>1){const a=p.shift(),k=p.findIndex(x=>x.kcal!==a.kcal);if(k<0)continue;qs.push([a,p.splice(k,1)[0]])}});
+  while(qs.length<N){const c=pick(D).cat,p=sh(D.filter(d=>d.cat===c)),a=p[0],b=p.find(x=>x.kcal!==a.kcal);if(b&&!qs.some(z=>z.includes(a)&&z.includes(b)))qs.push([a,b])}
+  qs=sh(qs).slice(0,N).map(z=>Math.random()<.5?z:[z[1],z[0]]);
+}
+function round(){
+  locked=false;$("next").hidden=true;$("msg").textContent="";
+  pair=qs[q];
+  pair.forEach((d,i)=>{
+    const c=$("c"+i);c.className="card";c.disabled=false;
+    c.innerHTML=`<div class="pic"></div><div class="name">${d.name}</div><div class="cat">${d.cat}</div><div class="val">?</div><div class="unit"></div>`;
+    showPhoto(c.querySelector(".pic"),d);
+  });
+  (qs[q+1]||[]).forEach(d=>photoURL(d).then(u=>{if(u){const im=new Image();im.referrerPolicy="no-referrer";im.src=u}}));
+  $("qn").textContent=q+1;$("sc").textContent=sc;
+}
+function guess(i){
+  if(locked)return;locked=true;
+  const win=pair[0].kcal>pair[1].kcal?0:1,ok=i===win;
+  pair.forEach((d,j)=>{const c=$("c"+j);c.disabled=true;c.classList.add(j===win?"win":"lose");c.querySelector(".val").textContent=fmt(d.kcal);c.querySelector(".unit").textContent="kcal"});
+  const hi=pair[win].kcal,lo=pair[1-win].kcal;
+  const r=lo>0?(hi/lo>=10?Math.round(hi/lo).toLocaleString()+"×":(hi/lo).toFixed(1)+"×"):"";
+  if(ok){sc++;$("msg").textContent="Correct"+(r?` — ${r} more`:"")+"."}else{$("msg").textContent=`Wrong. ${pair[win].name} has more.`}
+  $("sc").textContent=sc;
+  $("next").textContent=q===N-1?"See my score":"Next";$("next").hidden=false;$("next").focus();
+}
+function end(){
+  over=true;$("arena").hidden=true;
+  const t=sc>=24?"Calorie genius":sc>=18?"Pretty sharp":sc>=12?"Not bad":"Time to study up";
+  $("msg").innerHTML=`You scored ${sc} / ${N}<br><span style="font-weight:500;color:var(--soft)">${t}</span>`;
+  $("next").textContent="Play again";$("next").hidden=false;
+}
+$("c0").onclick=()=>guess(0);$("c1").onclick=()=>guess(1);
+$("next").onclick=()=>{if(over){over=false;q=0;sc=0;build();$("arena").hidden=false;round()}else{q++;q>=N?end():round()}};
+build();round();
 </script>
 </body>
 </html>
