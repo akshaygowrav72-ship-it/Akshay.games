@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Don't Click the Button</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;background:#fff;color:#222;font-family:'Roboto',system-ui,sans-serif;text-align:center;padding:16px;user-select:none;-webkit-user-select:none}
+h1{font:700 clamp(30px,6vw,48px) 'Playfair Display',serif;margin:18px 0 6px}
+#top{display:flex;gap:20px;font-weight:700;color:#777;flex-wrap:wrap;justify-content:center}
+#hp{color:#e5231b;letter-spacing:2px}
+#msg{font-size:clamp(20px,3.5vw,30px);font-weight:700;min-height:2.6em;margin:14px 0 2px;max-width:720px}
+#sub{min-height:1.6em;color:#666;margin-bottom:10px}
+#stage{position:relative;width:min(760px,100%);height:340px;border:2px dashed #ccc;border-radius:12px;overflow:hidden;touch-action:manipulation}
+#btn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:22px 36px;font:700 clamp(18px,3vw,26px) 'Roboto',sans-serif;color:#fff;background:#e5231b;border:0;border-radius:14px;box-shadow:0 8px 0 #8f130e;cursor:pointer;white-space:nowrap;transition:left .12s,top .12s,background .1s}
+#btn:active{box-shadow:0 3px 0 #8f130e}
+.shake{animation:sh .12s infinite}
+@keyframes sh{50%{margin-left:7px}}
+#bar{position:absolute;left:0;bottom:0;height:8px;width:0;background:#2e9e4f}
+.pop{position:absolute;transform:translateX(-50%);background:#fff;border:3px solid #e5231b;border-radius:8px;padding:10px 16px;box-shadow:0 6px 20px #0003;z-index:2;font-size:15px}
+.pop button{margin-top:6px;padding:6px 12px;font-weight:700;cursor:pointer}
+#end{display:none;position:absolute;inset:0;background:#fff;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-weight:700;font-size:20px;z-index:3}
+.b{padding:12px 20px;font:700 18px 'Roboto',sans-serif;border:0;border-radius:10px;background:#2e9e4f;color:#fff;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>Don't Click the Button</h1>
+<div id="top"><span id="lv"></span><span id="hp"></span><span id="bs"></span></div>
+<div id="msg" role="status"></div>
+<div id="sub"></div>
+<div id="stage">
+  <button id="btn">DON'T CLICK</button>
+  <div id="bar"></div>
+  <div id="end">
+    <div id="endmsg"></div>
+    <div><button class="b" id="share">Share result</button> <button class="b" id="again" style="background:#e5231b">Play again</button></div>
+  </div>
+</div>
+<script>
+const $=s=>document.querySelector(s),btn=$('#btn'),st=$('#stage'),msg=$('#msg'),sub=$('#sub'),bar=$('#bar'),R=n=>Math.floor(Math.random()*n),TOTAL=50;
+let lvl=0,lives=3,fails=0,T=[],cur,busy=0,t0=Date.now(),bestLvl=0;
+try{bestLvl=+localStorage.getItem('dcb50')||0}catch(e){}
+const tm=(f,ms)=>{const i=setTimeout(f,ms);T.push(i);return i},
+iv=(f,ms)=>{T.push(setInterval(f,ms))},
+stopAll=()=>{T.forEach(i=>{clearTimeout(i);clearInterval(i)});T=[]},
+say=(m,s='')=>{msg.textContent=m;sub.textContent=s},
+place=(x,y)=>{btn.style.left=x+'%';btn.style.top=y+'%'},
+rp=()=>place(12+Math.random()*76,15+Math.random()*70),
+dist=e=>{const r=btn.getBoundingClientRect();return Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2))},
+fill=ms=>{bar.style.transition='none';bar.style.width=0;bar.offsetWidth;bar.style.transition='width '+ms+'ms linear';bar.style.width='100%'},
+hud=()=>{$('#lv').textContent='Level '+(lvl+1)+' / '+TOTAL;$('#hp').textContent='❤️'.repeat(lives)+'🖤'.repeat(3-lives);$('#bs').textContent='Best: level '+bestLvl},
+popup=txt=>{const p=document.createElement('div');p.className='pop';p.style.left=(25+R(50))+'%';p.style.top=(4+R(45))+'%';p.innerHTML='<b>⚠️ '+txt+'</b><br><button>OK</button>';p.querySelector('button').onclick=()=>fail('That was a fake popup. Sad.');st.appendChild(p)};
+
+function start(){stopAll();btn.style.cssText='';btn.className='';btn.textContent="DON'T CLICK";bar.style.transition='none';bar.style.width=0;
+ document.querySelectorAll('.pop').forEach(p=>p.remove());$('#end').style.display='none';
+ if(lvl+1>bestLvl){bestLvl=lvl+1;try{localStorage.setItem('dcb50',bestLvl)}catch(e){}}
+ const d=1+lvl*5/49;cur=M[lvl%10];say(typeof cur.t==='function'?cur.t(d):cur.t);hud();cur.init(d)}
+function win(){if(busy)return;busy=1;stopAll();say('✅ Cleared!');tm(()=>{busy=0;lvl++;lvl<TOTAL?start():end()},1000)}
+function fail(why){if(busy)return;busy=1;stopAll();fails++;lives--;hud();
+ if(lives>0){say('❌ '+why,'Lives left: '+lives+'. Restarting level…');tm(()=>{busy=0;start()},1400)}
+ else{say('💀 '+why,'Out of lives. Back to level 1!');tm(()=>{busy=0;lvl=0;lives=3;start()},2400)}}
+function end(){stopAll();btn.style.display='none';bar.style.width=0;const s=Math.round((Date.now()-t0)/1000);
+ say('🏆 You won by doing nothing.','');$('#endmsg').innerHTML='🏆 All 50 levels beaten<br><span style="font-weight:400;font-size:16px">Time: '+s+'s · Lives lost: '+fails+'</span>';$('#end').style.display='flex';
+ $('#share').onclick=e=>{navigator.clipboard?.writeText("I beat all 50 levels of Don't Click the Button in "+s+'s. Can you? '+location.href);e.target.textContent='Copied!'}}
+$('#again').onclick=()=>{lvl=0;lives=3;fails=0;busy=0;t0=Date.now();$('#share').textContent='Share result';start()};
+
+btn.onclick=()=>!busy&&cur.click&&cur.click();
+btn.onpointerdown=e=>!busy&&cur.down&&cur.down(e);
+btn.onpointerup=btn.onpointerleave=btn.onpointercancel=()=>cur.up&&cur.up();
+btn.oncontextmenu=e=>e.preventDefault();
+st.onpointermove=e=>!busy&&cur.move&&cur.move(e);
+st.onpointerdown=e=>!busy&&cur.stage&&cur.stage(e);
+
+/* d = difficulty, 1 at level 1 up to 6 at level 50 (500% harder) */
+const M=[
+{t:"Don't click the button.",init(d){const ms=3000+2000*d,b=["DON'T CLICK",'FREE $$$','😈','CLICK ME'];fill(ms);sub.textContent='It looks so clickable, right?';
+ if(d>1.8){btn.classList.add('shake');let i=0;iv(()=>{btn.textContent=b[i++%4]},900/d)}
+ if(d>3)tm(()=>popup('Click OK to continue'),ms*.4);
+ tm(win,ms)},
+ click(){fail('You clicked. Why.')}},
+
+{t:"Okay fine. Now click the button.",init(d){this.n=0;this.max=Math.round(5+2*d);this.r=70+20*d;this.last=0;rp();sub.textContent='Just catch it.'},
+ stage(e){const now=Date.now();if(this.n<this.max&&dist(e)<this.r&&now-this.last>130){this.last=now;this.n++;rp();sub.textContent=this.n<this.max?'Dodge '+this.n+'/'+this.max:'It is exhausted. Go.'}},
+ move(e){this.stage(e)},click(){win()}},
+
+{t:"Don't click the button. Seriously.",init(d){const b=['FREE $1,000,000','CLICK = FREE PS5','🎁 PRIZE INSIDE','YOU WON!!!'],ms=5000+1500*d;let i=0;fill(ms);btn.classList.add('shake');sub.textContent='Limited time offer!!!';
+ iv(()=>{btn.textContent=b[i++%4]},1000/Math.sqrt(d));if(d>2)iv(rp,1500/d);tm(win,ms)},
+ click(){fail('You fell for the free prize.')}},
+
+{t:d=>'Click the button '+Math.round(6+4*d)+' times.',init(d){this.d=d;this.n=0;this.s=1;this.N=Math.round(6+4*d);this.lim=this.N*600/(1+.15*d);this.go=0},
+ click(){if(!this.go){this.go=1;fill(this.lim);tm(()=>fail('Too slow!'),this.lim)}
+  this.n++;this.s=Math.max(.2,this.s*(.93-.005*this.d));btn.style.transform='translate(-50%,-50%) scale('+this.s+')';if(this.d>2)rp();
+  sub.textContent=['Ow.','Stop that.','That hurts.','Please.','I have a family.'][this.n%5]+'  '+this.n+'/'+this.N;if(this.n>=this.N)win()}},
+
+{t:"Click the button. (It's invisible.)",init(d){this.d=d;btn.style.opacity=.02;btn.style.transform='translate(-50%,-50%) scale('+1/(1+.2*d)+')';rp();
+ sub.textContent=d<4.5?'Move around. I will tell you how warm you are.':'No hints. Good luck.';const ms=22000-2000*d;fill(ms);tm(()=>fail("Time's up."),ms)},
+ move(e){if(this.d<4.5){const x=dist(e);sub.textContent=x<60?'🔥 Burning!':x<150?'♨️ Hot':x<300?'🌤️ Warm':'🧊 Freezing'}},
+ stage(e){this.move(e)},click(){btn.style.opacity=1;win()}},
+
+{t:"Click when it says CLICK. Don't when it says DON'T.",init(d){this.n=0;this.N=Math.round(4+2*d);this.w=1000/(1+.2*(d-1));this.on=null;tm(()=>this.r(),900)},
+ r(){this.on=Math.random()<.5;btn.textContent=this.on?'CLICK':"DON'T";btn.style.background=this.on?'#2e9e4f':'#e5231b';sub.textContent=this.n+' / '+this.N;this.h=tm(()=>this.on?fail('Too slow! It said CLICK.'):this.ok(),this.w)},
+ ok(){this.on=null;if(++this.n>=this.N)return win();btn.style.background='';tm(()=>this.r(),250)},
+ click(){if(this.on===null)return fail('Wait for it…');if(!this.on)return fail("It said DON'T!");clearTimeout(this.h);this.ok()}},
+
+{t:"",init(d){this.d=d;this.n=0;this.N=Math.round(3+d);this.ms=3000/(1+.1*(d-1));this.r()},
+ r(){const k=1+R(3+Math.floor(this.d));this.need=k%2===0;this.got=0;msg.textContent='Do '+'not '.repeat(k)+'click the button.';sub.textContent='Round '+(this.n+1)+' / '+this.N+' · '+(this.ms/1000).toFixed(1)+' seconds';fill(this.ms);this.h=tm(()=>this.need?fail('You were supposed to click.'):this.ok(),this.ms)},
+ ok(){if(++this.n>=this.N)return win();this.r()},
+ click(){if(!this.need)return fail('Do NOT. Double negatives only cancel in pairs.');if(this.got)return;this.got=1;clearTimeout(this.h);tm(()=>this.ok(),400)}},
+
+{t:d=>"Don't click the button. Hold it instead. "+((3000+700*d)/1000).toFixed(1)+" seconds.",init(d){this.h=0;this.ms=3000+700*d;if(d>2){const j=Math.round(3*d);iv(()=>{btn.style.marginLeft=(R(2*j+1)-j)+'px';btn.style.marginTop=(R(2*j+1)-j)+'px'},120)}},
+ down(){this.h=1;fill(this.ms);this.w=tm(win,this.ms)},
+ up(){if(this.h&&!busy){this.h=0;fail('You let go. Weak hands.')}}},
+
+{t:"Click the button. (It's tiny.)",init(d){this.d=d;this.s=Math.max(3,Math.round(7-d*.7));this.g=Math.max(1,5-d*.6);this.m=0;
+ btn.style.cssText='padding:0;width:'+this.s+'px;height:'+this.s+'px;border-radius:3px;font-size:0;box-shadow:none';rp();sub.textContent='Every miss makes it bigger.'},
+ stage(e){if(e.target===btn)return;this.m++;this.s+=this.g;btn.style.width=btn.style.height=this.s+'px';if(this.d>3)rp();sub.textContent='Misses: '+this.m},
+ click(){win()}},
+
+{t:"Boss level. Don't click the button.",init(d){const ms=8000+2500*d;fill(ms);
+ [[.15,"I'll give you $5."],[.3,'$50?'],[.45,'Everyone else already clicked.'],[.8,'Your phone is ringing. It is Mom.'],[.92,'Almost… do nothing. DO NOTHING.']].forEach(([p,x])=>tm(()=>sub.textContent=x,ms*p));
+ tm(()=>btn.classList.add('shake'),ms*.25);tm(()=>btn.textContent='PLEASE',ms*.38);
+ const pops=Math.min(6,1+Math.floor(d/1.2));for(let i=0;i<pops;i++)tm(()=>popup('Your computer has '+(3+i)+' viruses.'),ms*(.45+.08*i));
+ if(d>3)iv(rp,3900/d);tm(win,ms)},
+ click(){fail('You clicked. So close to being a legend.')}}
+];
+start();
+</script>
+</body>
+</html>
