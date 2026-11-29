@@ -28,8 +28,9 @@ h1{font-weight:800;font-size:2rem;margin:4px 0 0;letter-spacing:-.02em}
 .pic{width:170px;height:170px;border-radius:14px;overflow:hidden;display:grid;place-items:center;background:rgba(255,255,255,.15);box-shadow:0 4px 14px rgba(0,0,0,.35);flex-shrink:0}
 .pic img{width:100%;height:100%;object-fit:cover}
 .emoji{font-size:4.5rem;line-height:1}
-.pic.flag{background:transparent;box-shadow:none}
+.pic.flag{background:transparent;box-shadow:none;overflow:visible}
 .pic.flag .emoji{font-size:7rem}
+.pic.flag img{width:100%;height:auto;object-fit:contain;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 .name{font-weight:800;font-size:1.5rem;line-height:1.1}
 .cat{font-size:.8rem;opacity:.8}
 .val{font-weight:800;font-size:2rem;min-height:2.4rem;font-variant-numeric:tabular-nums}
@@ -54,15 +55,15 @@ h1{font-weight:800;font-size:2rem;margin:4px 0 0;letter-spacing:-.02em}
 </div>
 <div class="msg" id="msg" aria-live="polite"></div>
 <button class="btn" id="next" hidden>Next</button>
-<p class="note">Food values are typical servings. Vehicles = energy in a full tank or battery. Buildings &amp; landmarks = a day of energy use. Countries = food eaten by the whole population in a day. Non-food values are rough estimates, all in kcal. Photos come from Unsplash, Pexels and Wikipedia, are representative only, and need an internet connection. Countries show flags.</p>
+<p class="note">Food and drink values are typical servings. Vehicles = the energy to build the whole vehicle (metal, glass, seats, battery and more) plus a full tank or battery. Buildings &amp; landmarks = the energy embodied in all their construction materials. Countries = energy stored in all plants, grass and soil, plus every building (bare rock counts as zero). Non-food values are very rough estimates, all in kcal. Photos come from Unsplash, Pexels and Wikipedia, and flags from flagcdn.com. Images are representative only and need an internet connection.</p>
 <script>
 const D=[
 ["Apple","🍎","Food",95],["Banana","🍌","Food",105],["Big Mac","🍔","Food",563],["Pepperoni pizza slice","🍕","Food",300],["Avocado","🥑","Food",240],["Egg","🥚","Food",70],["Large fries","🍟","Food",500],["10 chicken nuggets","🍗","Food",420],["Sushi roll","🍣","Food",250],["Burrito","🌯","Food",800],["Caesar salad","🥗","Food",480],["Bowl of rice","🍚","Food",205],["Bacon slice","🥓","Food",45],["Whole large pizza","🍕","Food",2400],
 ["Can of Coke","🥤","Drinks",140],["Glass of water","💧","Drinks",0],["Beer","🍺","Drinks",150],["Latte","☕","Drinks",190],["Venti Frappuccino","🧋","Drinks",460],["Milkshake","🥛","Drinks",700],["Glass of orange juice","🍊","Drinks",110],["Glass of red wine","🍷","Drinks",125],["Red Bull","⚡","Drinks",110],["Eggnog","🥂","Drinks",350],["Piña colada","🍹","Drinks",245],
 ["Glazed donut","🍩","Desserts",250],["Cheesecake slice","🍰","Desserts",400],["Oreo","🍪","Desserts",53],["Scoop of ice cream","🍨","Desserts",140],["Brownie","🍫","Desserts",250],["Tiramisu","🍮","Desserts",450],["Cinnamon roll","🥐","Desserts",450],["Snickers bar","🍬","Desserts",250],["Macaron","🧁","Desserts",70],["Funnel cake","🎪","Desserts",760],["Pint of ice cream","🍦","Desserts",1000],
-["Nissan Leaf","🔋","Vehicles",34400],["Tesla Model 3","🚗","Vehicles",51600],["Honda Civic","🚙","Vehicles",360000],["Ford F-150","🛻","Vehicles",754000],["Harley-Davidson","🏍️","Vehicles",130000],["School bus","🚌","Vehicles",1960000],["Boeing 747","✈️","Vehicles",2000000000],["Electric scooter","🛴","Vehicles",430],
-["Apartment","🏢","Buildings & landmarks",6900],["House","🏠","Buildings & landmarks",26000],["McDonald's","🍟","Buildings & landmarks",520000],["Walmart","🏬","Buildings & landmarks",6000000],["Eiffel Tower","🗼","Buildings & landmarks",17700000],["Empire State Building","🏙️","Buildings & landmarks",94000000],
-["Monaco","🇲🇨","Countries",120000000],["Iceland","🇮🇸","Countries",1250000000],["Australia","🇦🇺","Countries",83000000000],["Singapore","🇸🇬","Countries",16500000000],["Japan","🇯🇵","Countries",330000000000],["Nigeria","🇳🇬","Countries",570000000000],["Brazil","🇧🇷","Countries",690000000000],["United States","🇺🇸","Countries",1270000000000],["India","🇮🇳","Countries",3600000000000],["China","🇨🇳","Countries",4500000000000]
+["Nissan Leaf","🔋","Vehicles",24e6],["Tesla Model 3","🚗","Vehicles",29e6],["Honda Civic","🚙","Vehicles",19.5e6],["Ford F-150","🛻","Vehicles",32e6],["Harley-Davidson","🏍️","Vehicles",4.9e6],["School bus","🚌","Vehicles",145e6],["Boeing 747","✈️","Vehicles",6.3e9],["Electric scooter","🛴","Vehicles",240e3],
+["Apartment","🏢","Buildings & landmarks",96e6],["House","🏠","Buildings & landmarks",220e6],["McDonald's","🍟","Buildings & landmarks",570e6],["Walmart","🏬","Buildings & landmarks",16e9],["Eiffel Tower","🗼","Buildings & landmarks",52e9],["Empire State Building","🏙️","Buildings & landmarks",550e9],
+["Monaco","🇲🇨","Countries",7e12],["Iceland","🇮🇸","Countries",4.2e15],["Australia","🇦🇺","Countries",4.2e17],["Singapore","🇸🇬","Countries",7.5e14],["Japan","🇯🇵","Countries",8.3e16],["Nigeria","🇳🇬","Countries",1.1e17],["Brazil","🇧🇷","Countries",1.7e18],["United States","🇺🇸","Countries",1.3e18],["India","🇮🇳","Countries",5e17],["China","🇨🇳","Countries",1.15e18]
 ].map(([name,emoji,cat,kcal])=>({name,emoji,cat,kcal}));
 
 const U=id=>`https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=400&h=400&q=80`;
@@ -85,7 +86,7 @@ const PHOTO={
 "Apartment":U("1486406146926-c627a92ad1ab"),
 "Empire State Building":U("1486406146926-c627a92ad1ab")
 };
-// Fallback: lead image of this Wikipedia article (countries use flags, so none listed)
+// Fallback: lead image of this Wikipedia article
 const WIKI={
 "Egg":"Egg as food","10 chicken nuggets":"Chicken nugget","Burrito":"Burrito","Caesar salad":"Caesar salad","Bowl of rice":"Cooked rice","Bacon slice":"Bacon",
 "Can of Coke":"Coca-Cola","Glass of water":"Drinking water","Beer":"Beer","Venti Frappuccino":"Frappuccino","Milkshake":"Milkshake","Glass of orange juice":"Orange juice","Glass of red wine":"Red wine","Red Bull":"Red Bull","Eggnog":"Eggnog","Piña colada":"Piña colada",
@@ -93,6 +94,8 @@ const WIKI={
 "Nissan Leaf":"Nissan Leaf","Ford F-150":"Ford F-Series","School bus":"School bus","Electric scooter":"Motorized scooter",
 "McDonald's":"McDonald's","Walmart":"Walmart","Eiffel Tower":"Eiffel Tower"
 };
+// Flag images (Windows doesn't render flag emojis); emoji stays as fallback
+const CC={"Monaco":"mc","Iceland":"is","Australia":"au","Singapore":"sg","Japan":"jp","Nigeria":"ng","Brazil":"br","United States":"us","India":"in","China":"cn"};
 const cache={};
 function wikiPhoto(d){
   if(!WIKI[d.name])return Promise.resolve(null);
@@ -106,11 +109,17 @@ function photoURL(d){
   if(!cache[d.name])cache[d.name]=wikiPhoto(d).then(u=>{if(!u)delete cache[d.name];return u});
   return cache[d.name];
 }
-// Emoji shows while loading, and stays if a photo fails. Countries show a big flag only.
 function showPhoto(box,d){
-  box.classList.toggle("flag",d.cat==="Countries");
+  const isC=d.cat==="Countries";
+  box.classList.toggle("flag",isC);
   box.innerHTML=`<div class="emoji">${d.emoji}</div>`;
-  if(d.cat==="Countries")return;
+  if(isC){
+    const f=new Image();
+    f.alt=d.name+" flag";
+    f.onload=()=>box.replaceChildren(f);
+    f.src=`https://flagcdn.com/w320/${CC[d.name]}.png`;
+    return;
+  }
   photoURL(d).then(u=>{
     if(!u)return;
     const img=new Image();
@@ -122,7 +131,8 @@ function showPhoto(box,d){
 }
 
 const $=id=>document.getElementById(id);
-const fmt=n=>n>=1e9?(n/1e9).toLocaleString(undefined,{maximumFractionDigits:2})+" billion":n>=1e6?(n/1e6).toLocaleString(undefined,{maximumFractionDigits:2})+" million":n.toLocaleString();
+const SCALES=[[1e18,"quintillion"],[1e15,"quadrillion"],[1e12,"trillion"],[1e9,"billion"],[1e6,"million"]];
+const fmt=n=>{for(const[v,s]of SCALES)if(n>=v)return (n/v).toLocaleString(undefined,{maximumFractionDigits:2})+" "+s;return n.toLocaleString()};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const N=28;let q=0,sc=0,qs=[],pair=[],over=false,locked=false;
 function build(){
@@ -140,7 +150,10 @@ function round(){
     c.innerHTML=`<div class="pic"></div><div class="name">${d.name}</div><div class="cat">${d.cat}</div><div class="val">?</div><div class="unit"></div>`;
     showPhoto(c.querySelector(".pic"),d);
   });
-  (qs[q+1]||[]).forEach(d=>photoURL(d).then(u=>{if(u){const im=new Image();im.referrerPolicy="no-referrer";im.src=u}}));
+  (qs[q+1]||[]).forEach(d=>{
+    if(d.cat==="Countries"){const f=new Image();f.src=`https://flagcdn.com/w320/${CC[d.name]}.png`;return}
+    photoURL(d).then(u=>{if(u){const im=new Image();im.referrerPolicy="no-referrer";im.src=u}});
+  });
   $("qn").textContent=q+1;$("sc").textContent=sc;
 }
 function guess(i){
