@@ -55,20 +55,24 @@ h1{font-weight:800;font-size:2rem;margin:4px 0 0;letter-spacing:-.02em}
 </div>
 <div class="msg" id="msg" aria-live="polite"></div>
 <button class="btn" id="next" hidden>Next</button>
-<p class="note">Food and drink values are typical servings. Vehicles = the energy to build the whole vehicle (metal, glass, seats, battery and more) plus a full tank or battery. Buildings &amp; landmarks = the energy embodied in all their construction materials. Countries = energy stored in all plants, grass and soil, plus every building (bare rock counts as zero). Non-food values are very rough estimates, all in kcal. Photos come from Unsplash, Pexels and Wikipedia, and flags from flagcdn.com. Images are representative only and need an internet connection.</p>
+<p class="note">Food and drink values are typical servings. For everything else, calories = the energy you'd get if you ate the whole thing: fuel, tires, plastics, foam seats, wood, asphalt, paint, grass, plants and soil organic matter. Metal, glass, concrete and bare rock count as zero. Vehicles include a full tank or battery. Buildings exclude their contents. Countries (all 197) include all plants, soil and buildings. Non-food values are very rough estimates, all in kcal. Photos come from Unsplash, Pexels, Wikipedia and the web, and flags from flagcdn.com. Images are representative only and need an internet connection.</p>
 <script>
+const COUNTRIES=[["Monaco","mc",5.00e11],["Iceland","is",4.10e15],["Australia","au",4.20e17],["Singapore","sg",8.00e13],["Japan","jp",7.70e16],["Nigeria","ng",1.10e17],["Brazil","br",1.70e18],["United States","us",1.30e18],["India","in",4.90e17],["China","cn",1.07e18],["Afghanistan","af",3.92e16],["Albania","al",3.46e15],["Algeria","dz",7.15e16],["Andorra","ad",5.65e13],["Angola","ao",2.49e17],["Antigua and Barbuda","ag",8.86e13],["Argentina","ar",1.67e17],["Armenia","am",1.79e15],["Austria","at",1.01e16],["Azerbaijan","az",5.22e15],["Bahamas","bs",2.79e15],["Bahrain","bh",2.90e13],["Bangladesh","bd",2.08e16],["Barbados","bb",8.66e13],["Belarus","by",2.49e16],["Belgium","be",3.71e15],["Belize","bz",4.59e15],["Benin","bj",2.30e16],["Bhutan","bt",5.76e15],["Bolivia","bo",2.20e17],["Bosnia and Herzegovina","ba",6.15e15],["Botswana","bw",3.49e16],["Brunei","bn",1.15e15],["Bulgaria","bg",1.33e16],["Burkina Faso","bf",1.64e16],["Burundi","bi",5.58e15],["Cabo Verde","cv",1.22e14],["Cambodia","kh",3.62e16],["Cameroon","cm",9.51e16],["Canada","ca",1.50e18],["Central African Republic","cf",1.25e17],["Chad","td",3.85e16],["Chile","cl",9.08e16],["Colombia","co",2.28e17],["Comoros","km",3.73e14],["Republic of the Congo","cg",6.84e16],["DR Congo","cd",4.69e17],["Costa Rica","cr",1.02e16],["Côte d'Ivoire","ci",6.45e16],["Croatia","hr",6.80e15],["Cuba","cu",2.20e16],["Cyprus","cy",5.60e14],["Czechia","cz",9.51e15],["Denmark","dk",6.03e15],["Djibouti","dj",6.97e14],["Dominica","dm",1.50e14],["Dominican Republic","do",9.76e15],["Ecuador","ec",5.67e16],["Egypt","eg",3.03e16],["El Salvador","sv",4.22e15],["Equatorial Guinea","gq",5.61e15],["Eritrea","er",3.53e15],["Estonia","ee",6.79e15],["Eswatini","sz",1.04e15],["Ethiopia","et",6.64e16],["Fiji","fj",3.66e15],["Finland","fi",5.07e16],["France","fr",6.65e16],["Gabon","ga",5.35e16],["Gambia","gm",6.80e14],["Georgia","ge",8.37e15],["Germany","de",4.32e16],["Ghana","gh",4.77e16],["Greece","gr",7.96e15],["Grenada","gd",6.90e13],["Guatemala","gt",2.18e16],["Guinea","gn",4.92e16],["Guinea-Bissau","gw",7.23e15],["Guyana","gy",4.30e16],["Haiti","ht",5.56e15],["Honduras","hn",2.25e16],["Hungary","hu",1.31e16],["Indonesia","id",3.81e17],["Iran","ir",4.96e16],["Iraq","iq",1.32e16],["Ireland","ie",9.86e15],["Israel","il",1.36e15],["Italy","it",3.64e16],["Jamaica","jm",2.20e15],["Jordan","jo",2.70e15],["Kazakhstan","kz",1.64e17],["Kenya","ke",3.49e16],["Kiribati","ki",1.62e14],["Kuwait","kw",5.52e14],["Kyrgyzstan","kg",1.20e16],["Laos","la",4.74e16],["Latvia","lv",9.70e15],["Lebanon","lb",6.38e14],["Lesotho","ls",1.82e15],["Liberia","lr",2.23e16],["Libya","ly",5.28e16],["Liechtenstein","li",1.94e13],["Lithuania","lt",7.85e15],["Luxembourg","lu",3.13e14],["Madagascar","mg",1.17e17],["Malawi","mw",2.37e16],["Malaysia","my",6.62e16],["Maldives","mv",6.06e13],["Mali","ml",3.72e16],["Malta","mt",2.11e13],["Marshall Islands","mh",3.63e13],["Mauritania","mr",3.09e16],["Mauritius","mu",4.11e14],["Mexico","mx",1.18e17],["Micronesia","fm",1.40e14],["Moldova","md",4.74e15],["Mongolia","mn",9.39e16],["Montenegro","me",1.66e15],["Morocco","ma",2.69e16],["Mozambique","mz",1.60e17],["Myanmar","mm",1.35e17],["Namibia","na",2.48e16],["Nauru","nr",4.22e12],["Nepal","np",1.77e16],["Netherlands","nl",5.93e15],["New Zealand","nz",3.22e16],["Nicaragua","ni",2.61e16],["Niger","ne",3.80e16],["North Korea","kp",1.45e16],["North Macedonia","mk",3.09e15],["Norway","no",4.86e16],["Oman","om",9.29e15],["Pakistan","pk",5.31e16],["Palau","pw",9.18e13],["Panama","pa",1.51e16],["Papua New Guinea","pg",9.26e16],["Paraguay","py",8.14e16],["Peru","pe",2.57e17],["Philippines","ph",6.02e16],["Poland","pl",3.77e16],["Portugal","pt",1.11e16],["Qatar","qa",3.58e14],["Romania","ro",2.86e16],["Russia","ru",2.57e18],["Rwanda","rw",5.28e15],["Saint Kitts and Nevis","kn",5.23e13],["Saint Lucia","lc",1.24e14],["Saint Vincent and the Grenadines","vc",7.80e13],["Samoa","ws",5.69e14],["San Marino","sm",7.46e12],["São Tomé and Príncipe","st",1.93e14],["Saudi Arabia","sa",6.46e16],["Senegal","sn",1.18e16],["Serbia","rs",1.06e16],["Seychelles","sc",9.20e13],["Sierra Leone","sl",1.44e16],["Slovakia","sk",5.91e15],["Slovenia","si",2.44e15],["Solomon Islands","sb",5.78e15],["Somalia","so",1.91e16],["South Africa","za",7.34e16],["South Korea","kr",1.22e16],["South Sudan","ss",1.24e17],["Spain","es",3.06e16],["Sri Lanka","lk",1.32e16],["Sudan","sd",5.59e16],["Suriname","sr",3.28e16],["Sweden","se",6.76e16],["Switzerland","ch",4.99e15],["Syria","sy",1.11e16],["Tajikistan","tj",8.59e15],["Tanzania","tz",1.90e17],["Thailand","th",1.03e17],["Timor-Leste","tl",2.98e15],["Togo","tg",1.14e16],["Tonga","to",1.50e14],["Trinidad and Tobago","tt",1.03e15],["Tunisia","tn",9.84e15],["Türkiye","tr",4.72e16],["Turkmenistan","tm",1.47e16],["Tuvalu","tv",5.22e12],["Uganda","ug",4.83e16],["Ukraine","ua",8.46e16],["United Arab Emirates","ae",2.55e15],["United Kingdom","gb",3.44e16],["Uruguay","uy",2.47e16],["Uzbekistan","uz",2.69e16],["Vanuatu","vu",2.44e15],["Vatican City","va",2.52e10],["Venezuela","ve",1.83e17],["Vietnam","vn",6.64e16],["Yemen","ye",1.59e16],["Zambia","zm",1.51e17],["Zimbabwe","zw",2.35e16],["Palestine","ps",3.72e14],["Taiwan","tw",4.44e15],["Kosovo","xk",1.31e15]];
+const flagEmoji=c=>String.fromCodePoint(...[...c.toUpperCase()].map(ch=>127397+ch.charCodeAt(0)));
+const CC={};COUNTRIES.forEach(([n,c])=>CC[n]=c);
+
 const D=[
 ["Apple","🍎","Food",95],["Banana","🍌","Food",105],["Big Mac","🍔","Food",563],["Pepperoni pizza slice","🍕","Food",300],["Avocado","🥑","Food",240],["Egg","🥚","Food",70],["Large fries","🍟","Food",500],["10 chicken nuggets","🍗","Food",420],["Sushi roll","🍣","Food",250],["Burrito","🌯","Food",800],["Caesar salad","🥗","Food",480],["Bowl of rice","🍚","Food",205],["Bacon slice","🥓","Food",45],["Whole large pizza","🍕","Food",2400],
 ["Can of Coke","🥤","Drinks",140],["Glass of water","💧","Drinks",0],["Beer","🍺","Drinks",150],["Latte","☕","Drinks",190],["Venti Frappuccino","🧋","Drinks",460],["Milkshake","🥛","Drinks",700],["Glass of orange juice","🍊","Drinks",110],["Glass of red wine","🍷","Drinks",125],["Red Bull","⚡","Drinks",110],["Eggnog","🥂","Drinks",350],["Piña colada","🍹","Drinks",245],
 ["Glazed donut","🍩","Desserts",250],["Cheesecake slice","🍰","Desserts",400],["Oreo","🍪","Desserts",53],["Scoop of ice cream","🍨","Desserts",140],["Brownie","🍫","Desserts",250],["Tiramisu","🍮","Desserts",450],["Cinnamon roll","🥐","Desserts",450],["Snickers bar","🍬","Desserts",250],["Macaron","🧁","Desserts",70],["Funnel cake","🎪","Desserts",760],["Pint of ice cream","🍦","Desserts",1000],
-["Nissan Leaf","🔋","Vehicles",24e6],["Tesla Model 3","🚗","Vehicles",29e6],["Honda Civic","🚙","Vehicles",19.5e6],["Ford F-150","🛻","Vehicles",32e6],["Harley-Davidson","🏍️","Vehicles",4.9e6],["School bus","🚌","Vehicles",145e6],["Boeing 747","✈️","Vehicles",6.3e9],["Electric scooter","🛴","Vehicles",240e3],
-["Apartment","🏢","Buildings & landmarks",96e6],["House","🏠","Buildings & landmarks",220e6],["McDonald's","🍟","Buildings & landmarks",570e6],["Walmart","🏬","Buildings & landmarks",16e9],["Eiffel Tower","🗼","Buildings & landmarks",52e9],["Empire State Building","🏙️","Buildings & landmarks",550e9],
-["Monaco","🇲🇨","Countries",7e12],["Iceland","🇮🇸","Countries",4.2e15],["Australia","🇦🇺","Countries",4.2e17],["Singapore","🇸🇬","Countries",7.5e14],["Japan","🇯🇵","Countries",8.3e16],["Nigeria","🇳🇬","Countries",1.1e17],["Brazil","🇧🇷","Countries",1.7e18],["United States","🇺🇸","Countries",1.3e18],["India","🇮🇳","Countries",5e17],["China","🇨🇳","Countries",1.15e18]
+["Nissan Leaf","🔋","Vehicles",1.35e6],["Tesla Model 3","🚗","Vehicles",1.7e6],["Honda Civic","🚙","Vehicles",1.9e6],["Ford F-150","🛻","Vehicles",2.8e6],["Harley-Davidson","🏍️","Vehicles",340e3],["School bus","🚌","Vehicles",9e6],["Boeing 747","✈️","Vehicles",2.05e9],["Electric scooter","🛴","Vehicles",13e3],
+["Apartment","🏢","Buildings & landmarks",14e6],["House","🏠","Buildings & landmarks",75e6],["McDonald's","🍟","Buildings & landmarks",120e6],["Walmart","🏬","Buildings & landmarks",3e9],["Eiffel Tower","🗼","Buildings & landmarks",400e6],["Empire State Building","🏙️","Buildings & landmarks",20e9],
+...COUNTRIES.map(([n,c,k])=>[n,flagEmoji(c),"Countries",k])
 ].map(([name,emoji,cat,kcal])=>({name,emoji,cat,kcal}));
 
 const U=id=>`https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=400&h=400&q=80`;
 const PX=id=>`https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=400&h=400&fit=crop`;
-// Direct Unsplash/Pexels photos. To swap one: "Item name": PX(pexelsPhotoNumber) or U("unsplashId")
+// Direct photos. To swap one: "Item name": PX(pexelsPhotoNumber) or U("unsplashId") or a full URL
 const PHOTO={
 "Apple":PX(1630588),"Banana":PX(8594266),"Avocado":PX(557659),"Large fries":PX(1583884),
 "Big Mac":U("1568901346375-23c9450c58cd"),
@@ -84,7 +88,9 @@ const PHOTO={
 "Boeing 747":U("1436491865332-7a61a109cc05"),
 "House":U("1600596542815-ffad4c1539a9"),
 "Apartment":U("1486406146926-c627a92ad1ab"),
-"Empire State Building":U("1486406146926-c627a92ad1ab")
+"Empire State Building":U("1486406146926-c627a92ad1ab"),
+"Eiffel Tower":"https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/b8ea8063-babe-51a6-85f4-249078f2220c/06a2556c-b789-55bb-a8ef-488d6017c2df.jpg",
+"Walmart":"https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/f7bb8c6a-e983-5b0e-a416-f57a04855270/b11e2ea9-e618-5106-8957-fbdbea54f7e3.jpg"
 };
 // Fallback: lead image of this Wikipedia article
 const WIKI={
@@ -94,8 +100,7 @@ const WIKI={
 "Nissan Leaf":"Nissan Leaf","Ford F-150":"Ford F-Series","School bus":"School bus","Electric scooter":"Motorized scooter",
 "McDonald's":"McDonald's","Walmart":"Walmart","Eiffel Tower":"Eiffel Tower"
 };
-// Flag images (Windows doesn't render flag emojis); emoji stays as fallback
-const CC={"Monaco":"mc","Iceland":"is","Australia":"au","Singapore":"sg","Japan":"jp","Nigeria":"ng","Brazil":"br","United States":"us","India":"in","China":"cn"};
+const flagURL=n=>`https://flagcdn.com/w320/${CC[n]}.png`;
 const cache={};
 function wikiPhoto(d){
   if(!WIKI[d.name])return Promise.resolve(null);
@@ -109,6 +114,14 @@ function photoURL(d){
   if(!cache[d.name])cache[d.name]=wikiPhoto(d).then(u=>{if(!u)delete cache[d.name];return u});
   return cache[d.name];
 }
+function tryLoad(box,d,src,fallback){
+  const img=new Image();
+  img.referrerPolicy="no-referrer";
+  img.alt="Photo representing "+d.name;
+  img.onload=()=>box.replaceChildren(img);
+  img.onerror=()=>{if(fallback)fallback()};
+  img.src=src;
+}
 function showPhoto(box,d){
   const isC=d.cat==="Countries";
   box.classList.toggle("flag",isC);
@@ -117,16 +130,12 @@ function showPhoto(box,d){
     const f=new Image();
     f.alt=d.name+" flag";
     f.onload=()=>box.replaceChildren(f);
-    f.src=`https://flagcdn.com/w320/${CC[d.name]}.png`;
+    f.src=flagURL(d.name);
     return;
   }
   photoURL(d).then(u=>{
     if(!u)return;
-    const img=new Image();
-    img.referrerPolicy="no-referrer";
-    img.alt="Photo representing "+d.name;
-    img.onload=()=>box.replaceChildren(img);
-    img.src=u;
+    tryLoad(box,d,u,()=>wikiPhoto(d).then(w=>{if(w&&w!==u)tryLoad(box,d,w)}));
   });
 }
 
@@ -134,12 +143,20 @@ const $=id=>document.getElementById(id);
 const SCALES=[[1e18,"quintillion"],[1e15,"quadrillion"],[1e12,"trillion"],[1e9,"billion"],[1e6,"million"]];
 const fmt=n=>{for(const[v,s]of SCALES)if(n>=v)return (n/v).toLocaleString(undefined,{maximumFractionDigits:2})+" "+s;return n.toLocaleString()};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-const N=28;let q=0,sc=0,qs=[],pair=[],over=false,locked=false;
+const N=28,PER_CAT=6,CATS=[...new Set(D.map(d=>d.cat))];
+let q=0,sc=0,qs=[],pair=[],over=false,locked=false;
+const apart=(a,b)=>{const hi=Math.max(a.kcal,b.kcal),lo=Math.min(a.kcal,b.kcal);return hi>0&&hi/lo>1.1};
 function build(){
   const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
   qs=[];
-  [...new Set(D.map(d=>d.cat))].forEach(c=>{const p=sh(D.filter(d=>d.cat===c));while(p.length>1){const a=p.shift(),k=p.findIndex(x=>x.kcal!==a.kcal);if(k<0)continue;qs.push([a,p.splice(k,1)[0]])}});
-  while(qs.length<N){const c=pick(D).cat,p=sh(D.filter(d=>d.cat===c)),a=p[0],b=p.find(x=>x.kcal!==a.kcal);if(b&&!qs.some(z=>z.includes(a)&&z.includes(b)))qs.push([a,b])}
+  CATS.forEach(c=>{
+    const p=sh(D.filter(d=>d.cat===c));let n=0;
+    while(p.length>1&&n<PER_CAT){const a=p.shift(),k=p.findIndex(x=>apart(a,x));if(k<0)continue;qs.push([a,p.splice(k,1)[0]]);n++}
+  });
+  while(qs.length<N){
+    const c=pick(CATS),p=sh(D.filter(d=>d.cat===c)),a=p[0],b=p.find(x=>x!==a&&apart(a,x));
+    if(b&&!qs.some(z=>z.includes(a)&&z.includes(b)))qs.push([a,b]);
+  }
   qs=sh(qs).slice(0,N).map(z=>Math.random()<.5?z:[z[1],z[0]]);
 }
 function round(){
@@ -151,7 +168,7 @@ function round(){
     showPhoto(c.querySelector(".pic"),d);
   });
   (qs[q+1]||[]).forEach(d=>{
-    if(d.cat==="Countries"){const f=new Image();f.src=`https://flagcdn.com/w320/${CC[d.name]}.png`;return}
+    if(d.cat==="Countries"){const f=new Image();f.src=flagURL(d.name);return}
     photoURL(d).then(u=>{if(u){const im=new Image();im.referrerPolicy="no-referrer";im.src=u}});
   });
   $("qn").textContent=q+1;$("sc").textContent=sc;
