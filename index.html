@@ -209,9 +209,10 @@
       color: #000;
     }
 
-    .solo-row {
+    .duo-row {
       display: grid;
-      grid-template-columns: minmax(0, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
       margin-top: 24px;
     }
 
@@ -220,6 +221,23 @@
       background: #fff;
       color: #000;
       border: 2px solid #222;
+    }
+
+    /* Mayhem City */
+    #mayhem-city {
+      background: #ff10f0;
+      color: #fff;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+      box-shadow:
+        0 0 12px #ff10f0,
+        0 0 24px #ff10f0;
+    }
+
+    #mayhem-city:hover {
+      box-shadow:
+        0 0 18px #ff10f0,
+        0 0 36px #ff10f0,
+        0 10px 22px rgba(0, 0, 0, 0.18);
     }
 
     footer {
@@ -248,7 +266,8 @@
 
     @media (max-width: 520px) {
       .grid,
-      .simulator-row {
+      .simulator-row,
+      .duo-row {
         grid-template-columns: 1fr;
       }
 
@@ -329,13 +348,20 @@
       </a>
     </div>
 
-    <div class="solo-row">
+    <div class="duo-row">
       <a
         href="https://www.spawn.co/@moonyaeo72/skyforge/play"
         class="btn"
         id="chemical-craft"
       >
         SkyForge
+      </a>
+      <a
+        href="https://www.spawn.co/@moonyaeo72/mayhem-city"
+        class="btn"
+        id="mayhem-city"
+      >
+        Mayhem City
       </a>
     </div>
   </main>
