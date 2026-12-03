@@ -1,0 +1,93 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Then Money</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Work+Sans:wght@400;600&display=swap">
+<style>
+/* layout: year + purse on top, market grid, receipt below */
+:root{--bg:#e4ece6;--card:#f7faf7;--fg:#142a22;--mute:#52695f;--ac:#1d6b4a;--on:#fff;--line:#b3c7bb}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1d18;--card:#172a23;--fg:#e2eee7;--mute:#9db5a9;--ac:#6fcf9f;--on:#0c1b15;--line:#31493e;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1d18;--card:#172a23;--fg:#e2eee7;--mute:#9db5a9;--ac:#6fcf9f;--on:#0c1b15;--line:#31493e;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px 'Work Sans',sans-serif}
+main{max-width:900px;margin:auto;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,.yr{font-family:'IM Fell English SC',serif;font-weight:400;margin:0}h1{font-size:2.4rem}
+.panel,.item{background:var(--card);border:1px solid var(--line);padding:14px}
+.panel{margin:14px 0;display:grid;gap:10px}.yr{font-size:3.5rem;line-height:1}
+input,button,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);padding:8px 10px;min-width:0}
+input[type=range]{width:100%;padding:0;accent-color:var(--ac)}
+button{cursor:pointer}button:not(:disabled):hover{border-color:var(--ac)}button:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bal{font-size:1.6rem;font-weight:600;color:var(--ac);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.item{display:flex;flex-direction:column;gap:6px;overflow-wrap:anywhere}.item i{font-size:2rem;font-style:normal}.item small,.note{color:var(--mute)}
+.item .row{margin-top:auto}.item button{flex:1;padding:6px}
+</style>
+<main>
+<h1>Then Money</h1><div class="note">Pick a year, fill your purse, go shopping.</div>
+<div class="panel">
+<div class="row"><span class="yr" id="yl"></span><span id="era" class="note"></span></div>
+<input type="range" id="year" min="1700" max="2026" value="1850" aria-label="Year">
+<div class="row"><label for="amt">Your money $</label><input id="amt" inputmode="decimal" value="100">
+<select id="mode" aria-label="Kind of dollars"><option value="then">in that year's dollars</option><option value="now">in today's dollars</option></select>
+<button id="rand">Surprise me</button></div>
+<div class="note" id="conv"></div>
+<div>Left to spend</div><div class="bal" id="bal"></div>
+</div>
+<div class="grid" id="shop"></div>
+<div class="panel"><h2>Your receipt</h2><div id="rec"></div><div class="row"><button id="clr">Return everything</button></div></div>
+<p class="note">Prices are rough, rounded estimates for the United States (colonial values before 1792 are shown as dollar equivalents), filled in between a few reference years. Real prices varied a lot by place and quality. Use this for fun, not for citation.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+// [icon,name,unit,from,to,[year,price]...]
+const I=[
+["🍞","Loaf of bread","loaf",1700,2026,[1700,.04],[1800,.06],[1900,.05],[1950,.14],[2000,.99],[2026,2]],
+["🥚","Eggs","dozen",1700,2026,[1700,.08],[1800,.15],[1900,.21],[1950,.6],[2000,.91],[2026,3]],
+["🥛","Milk","gallon",1700,2026,[1700,.08],[1850,.16],[1900,.27],[1950,.83],[2000,2.8],[2026,4]],
+["☕","Coffee","pound",1720,2026,[1720,.8],[1800,.25],[1900,.15],[1950,.8],[2000,3.4],[2026,8]],
+["🕯️","Candles","pound",1700,1910,[1700,.12],[1850,.2],[1910,.12]],
+["👞","Pair of shoes","pair",1700,2026,[1700,1],[1850,1.5],[1900,2.5],[1950,9],[2000,50],[2026,80]],
+["🐎","Horse","horse",1700,2026,[1700,25],[1800,60],[1900,100],[1950,150],[2000,2000],[2026,4000]],
+["🐄","Dairy cow","cow",1700,2026,[1700,10],[1850,20],[1900,35],[1950,200],[2000,1300],[2026,2800]],
+["🌾","Farmland","acre",1700,2026,[1700,1],[1800,2],[1850,11],[1900,20],[1950,65],[2000,1090],[2026,4300]],
+["🏠","Typical house","house",1700,2026,[1700,300],[1800,700],[1900,3000],[1950,7400],[2000,120000],[2026,410000]],
+["📰","Newspaper","copy",1704,2026,[1704,.04],[1850,.02],[1950,.05],[2000,.5],[2026,3]],
+["⛵","Ocean crossing to Europe","ticket",1700,1957,[1700,25],[1850,100],[1900,60],[1957,200]],
+["🚂","100 miles by train","ticket",1835,2026,[1835,5],[1900,2],[1950,2.5],[2000,25],[2026,40]],
+["📷","Camera","camera",1888,2026,[1888,25],[1900,1],[1950,15],[2000,150],[2026,500]],
+["🚲","Bicycle","bike",1870,2026,[1870,100],[1900,30],[1950,40],[2000,150],[2026,350]],
+["🚗","New car","car",1903,2026,[1903,850],[1925,290],[1950,1500],[2000,21000],[2026,49000]],
+["🎬","Movie ticket","ticket",1905,2026,[1905,.05],[1950,.5],[2000,5.4],[2026,11.5]],
+["📻","Radio","set",1922,2026,[1922,75],[1950,25],[2026,30]],
+["📺","Television","TV",1947,2026,[1947,375],[1970,350],[2000,300],[2026,300]],
+["✈️","Flight across the US","one way",1930,2026,[1930,160],[1950,100],[2000,200],[2026,200]],
+["💻","Home computer","computer",1977,2026,[1977,1300],[1990,2000],[2000,1200],[2026,700]],
+["📱","Mobile phone","phone",1984,2026,[1984,3995],[2000,150],[2026,800]],
+["🚀","Trip to space","seat",2001,2026,[2001,20000000],[2021,450000],[2026,600000]]];
+const CPI=[[1700,9],[1750,8],[1780,13],[1800,17],[1815,18],[1850,8],[1865,16],[1900,8.4],[1920,20],[1933,13],[1950,24],[1970,39],[1980,82],[1990,131],[2000,172],[2010,218],[2020,259],[2026,330]];
+function at(p,y){if(y<=p[0][0])return p[0][1];for(let i=1;i<p.length;i++){const[a,u]=p[i-1],[b,v]=p[i];if(y<=b)return u*Math.pow(v/u,(y-a)/(b-a))}return p.at(-1)[1]}
+const fmt=n=>n>=1e15?'$'+n.toExponential(2):'$'+n.toLocaleString('en-US',{minimumFractionDigits:n<1000?2:0,maximumFractionDigits:n<1000?2:0});
+const num=n=>n>=1e15?n.toExponential(2):n.toLocaleString('en-US');
+let cart={};
+const price=i=>Math.max(.01,Math.round(at(I[i].slice(5),+$('year').value)*100)/100);
+function purse(){let v=parseFloat($('amt').value.replace(/[$,\s]/g,''));if(!(v>0)||!isFinite(v))v=0;const y=+$('year').value;return $('mode').value=='now'?v*at(CPI,y)/330:v}
+const spent=()=>Object.entries(cart).reduce((s,[i,q])=>s+q*price(i),0);
+function draw(){
+const y=+$('year').value,m=purse(),left=Math.max(0,m-spent());
+$('yl').textContent=y;
+$('era').textContent=y<1776?'Colonial America':y<1861?'Early republic':y<1878?'Civil War and Reconstruction':y<1914?'Industrial age':y<1946?'World wars and Depression':y<1991?'Postwar and Cold War':'Digital age';
+$('conv').textContent=`${fmt(m)} in ${y} is worth about ${fmt(m*330/at(CPI,y))} today.`;
+$('bal').textContent=fmt(left);
+$('shop').innerHTML=I.map((t,i)=>{if(y<t[3]||y>t[4])return'';const p=price(i),n=Math.floor(left/p+1e-9),q=cart[i]||0;
+return`<div class="item"><i>${t[0]}</i><b>${t[1]}</b><span>${fmt(p)} / ${t[2]}</span><small>You could buy ${num(n)} more</small><div class="row"><button data-i="${i}" data-a="s" ${q?'':'disabled'} aria-label="Return one ${t[1]}">−1</button><button data-i="${i}" data-a="b" ${n?'':'disabled'}>Buy 1</button><button data-i="${i}" data-a="m" ${n?'':'disabled'}>Max</button></div></div>`}).join('');
+const r=Object.entries(cart).map(([i,q])=>`<div>${I[i][0]} ${num(q)} × ${I[i][1]}: <b>${fmt(q*price(i))}</b></div>`).join('');
+$('rec').innerHTML=r?r+`<p>Total spent: <b>${fmt(spent())}</b></p>`:'Nothing bought yet.';
+}
+$('shop').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=b.dataset.i,a=b.dataset.a,n=Math.floor(Math.max(0,purse()-spent())/price(i)+1e-9);
+cart[i]=(cart[i]||0)+(a=='s'?-1:a=='b'?Math.min(1,n):n);if(cart[i]<=0)delete cart[i];draw()};
+const reset=()=>{cart={};draw()};
+['year','amt','mode'].forEach(id=>$(id).oninput=reset);$('clr').onclick=reset;
+$('rand').onclick=()=>{$('year').value=1700+Math.floor(Math.random()*327);$('amt').value=[1,5,20,100,1000,50000,1000000][Math.random()*7|0];reset()};
+draw();
+</script>
+
+</body></html>
