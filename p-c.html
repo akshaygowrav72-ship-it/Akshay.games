@@ -2163,7 +2163,7 @@ const AMBS=[['none','None'],['snow','Snow'],['stars','Stars'],['rain','Rain'],['
 const SNDS=[['off','Off'],['coin','Coin ping'],['pop','Pop'],['bloop','Bloop'],['tick','Tick']];
 const TRAILS=[['off','Off','' ],['sparkle','Sparkles','\u2728'],['paws','Paws','\u{1F43E}'],['snow','Snowflakes','\u2744\uFE0F'],['hearts','Hearts','\u{1F497}'],['stars','Stars','\u2B50'],['fire','Fire','\u{1F525}']];
 const ADV=y=>{const L=[];for(let d=1;d<=25;d++){L.push({d,coins:val(120+d*40,500),dust:d%5===0?d/5*3:0,tp:d===25?2:0})}return L};
-const skinCss=()=>{let c=`@keyframes ppRb{to{filter:hue-rotate(360deg)}}html[data-pp-skin="rainbow"] #coin{animation:ppRb 4s linear infinite}`;SKINS.forEach(s=>{if(s[2])c+=`html[data-pp-skin="${s[0]}"] #coin{filter:${s[2]}}`});return c};
+const skinCss=()=>{let c=`@keyframes ppRb{to{filter:hue-rotate(360deg)}}html[data-pp-skin="rainbow"] #coin{animation:ppRb 4s linear infinite}`;SKINS.forEach(s=>{if(s[2])c+=`html[data-pp-skin="${s[0]}"] #coin{filter:${s[2]}}html[data-pp-skin="${s[0]}"] #coin.fz{filter:${s[2]} drop-shadow(0 0 18px #ff5a5a)}`});c+=`html[data-pp-skin="rainbow"] #coin.fz{animation:ppRb 4s linear infinite,fzp .35s infinite alternate}#coin{will-change:filter}`;return c};
 const sk=document.createElement('style');sk.textContent=skinCss();document.head.appendChild(sk);
 R.fun=()=>{const p=P(),d=new Date(),dec=d.getMonth()===11,td=d.getDate(),yr=d.getFullYear();
  setBody(panelH('CLICK EFFECTS',`<div class="small">Particles that burst out of the main button.</div>${choose('cfx',[['none','None'],...Object.keys(CFX).map(k=>[k,k[0].toUpperCase()+k.slice(1)])],p.cfx)}`)
@@ -2275,11 +2275,11 @@ const st=document.createElement('style');st.textContent=`
 .pp-adv{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}.pp-adv button{border:3px solid var(--line,#2f7468);background:var(--bg2);color:var(--cream);border-radius:10px;padding:8px 2px;cursor:pointer;font:inherit}.pp-adv button b{display:block;font-size:18px}.pp-adv button small{font-size:10px;color:var(--brass)}.pp-adv button:disabled{opacity:.5;cursor:default}.pp-adv button.got{background:#1c5a3a}
 .pp-log{max-height:220px;overflow:auto;font-size:12px}.pp-log div{padding:3px 0;border-bottom:1px solid #fff2}
 .pp-ig{margin-bottom:10px}
-.pp-fly{position:fixed;pointer-events:none;z-index:160;font-size:20px;transform:translate(-50%,-50%);animation:ppfly .7s ease-out forwards}
+.pp-fly{position:fixed;pointer-events:none;z-index:99999;font-family:'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif;font-size:20px;transform:translate(-50%,-50%);animation:ppfly .7s ease-out forwards}
 @keyframes ppfly{to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy)));opacity:0}}
-.pp-tr{position:fixed;pointer-events:none;z-index:160;font-size:15px;transform:translate(-50%,-50%);animation:pptr .65s ease-out forwards}
+.pp-tr{position:fixed;pointer-events:none;z-index:99999;line-height:1;font-family:'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif;font-size:18px;will-change:transform,opacity;transform:translate(-50%,-50%);animation:pptr .65s ease-out forwards}
 @keyframes pptr{to{transform:translate(-50%,calc(-50% + 18px)) scale(.4);opacity:0}}
-.pp-bur{position:fixed;top:-30px;pointer-events:none;z-index:160;animation:ppbur 2.2s ease-in forwards}
+.pp-bur{position:fixed;top:-30px;pointer-events:none;z-index:99999;font-family:'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif;animation:ppbur 2.2s ease-in forwards}
 @keyframes ppbur{to{transform:translateY(110vh) rotate(360deg);opacity:.2}}
 #ppamb{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
 #ppdn{position:fixed;inset:0;pointer-events:none;z-index:39;transition:background 2s}
